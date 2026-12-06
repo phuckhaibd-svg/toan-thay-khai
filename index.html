@@ -36,181 +36,632 @@
         }
     </script>
     <style>
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+        :root {
+            --canvas: #F4F8EF;
+            --surface: #FFFFFF;
+            --ink: #243D29;
+            --primary: #478653;
+            --primary-dark: #386b42;
+            --leaf: #A3CF78;
+            --gold: #F4BD50;
+            --apricot: #F5B062;
+            --line: rgb(71 134 83 / .19);
+            --muted: rgb(36 61 41 / .76);
+            --ease: cubic-bezier(.2, .75, .25, 1);
+            --shadow: 0 3px 8px rgb(36 61 41 / .035), 0 15px 36px rgb(36 61 41 / .06);
         }
-        ::-webkit-scrollbar-track {
-            background: #F4F8EF;
+
+        body {
+            background: var(--canvas);
+            color: var(--ink);
         }
-        ::-webkit-scrollbar-thumb {
-            background: #A3CF78;
-            border-radius: 4px;
+
+        .hidden { display: none !important; }
+        body:has(.role-screen:not(.hidden), .motion-dialog:not(.hidden)) { overflow: hidden; }
+
+        :where(button, a, input, textarea, select):focus-visible {
+            outline: 2px solid var(--primary-dark);
+            outline-offset: 3px;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #478653;
+
+        .site-width {
+            width: min(calc(100% - 3rem), 78rem);
+            margin-inline: auto;
+        }
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgb(255 255 255 / .93);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(14px);
+        }
+
+        .header-inner, .site-brand, .header-actions, .site-button {
+            display: flex;
+            align-items: center;
+        }
+
+        .header-inner {
+            justify-content: space-between;
+            gap: .65rem;
+            min-height: 4.5rem;
+        }
+
+        .site-brand {
+            gap: .72rem;
+            min-width: 0;
+            line-height: 1.23;
+        }
+
+        .site-brand strong, .site-brand small { display: block; }
+        .site-brand strong { font-size: .93rem; font-weight: 700; }
+        .site-brand small { margin-top: .2rem; color: var(--muted); font-size: .72rem; }
+
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            flex: none;
+            width: 2.6rem;
+            height: 2.6rem;
+            border-radius: .83rem;
+            color: white;
+            background: var(--primary-dark);
+        }
+
+        .brand-icon svg { width: 1.35rem; height: 1.35rem; }
+        .header-actions { flex: none; gap: .5rem; }
+
+        .site-button {
+            position: relative;
+            justify-content: center;
+            flex: none;
+            gap: .48rem;
+            min-height: 2.65rem;
+            padding: .55rem .85rem;
+            border: 1px solid var(--line);
+            border-radius: .72rem;
+            background: var(--surface);
+            color: var(--ink);
+            white-space: nowrap;
+            font-size: .77rem;
+            font-weight: 650;
+            cursor: pointer;
+            transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, scale 160ms var(--ease);
+        }
+
+        .site-button svg { flex: none; width: 1rem; height: 1rem; }
+        .site-button:hover { background: var(--canvas); border-color: var(--primary); }
+        .site-button:active { scale: .97; }
+
+        .button-primary {
+            border-color: var(--primary-dark);
+            background: var(--primary-dark);
+            color: white;
+        }
+
+        .button-primary:hover { background: var(--ink); border-color: var(--ink); }
+        .notification-button { background: rgb(244 189 80 / .17); border-color: rgb(244 189 80 / .62); }
+        .notification-button:hover { background: rgb(244 189 80 / .3); border-color: var(--gold); }
+
+        .nav-count, .toolbar-count {
+            display: inline-grid;
+            place-items: center;
+            min-width: 1.16rem;
+            height: 1.16rem;
+            padding-inline: .22rem;
+            border-radius: 100px;
+            font-size: .64rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .nav-count { background: var(--primary-dark); color: white; }
+        .toolbar-count { background: var(--canvas); color: var(--ink); }
+
+        .page-content {
+            flex: 1 0 auto;
+            padding-block: 1.5rem 3rem;
+        }
+
+        .catalog-hero, .role-brand {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            background-color: var(--ink);
+            background-image: linear-gradient(114deg, var(--ink) 30%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .catalog-hero { border-radius: 1.65rem; }
+        .hero-content { position: relative; z-index: 1; padding: clamp(1.35rem, 4.1vw, 3.3rem); max-width: 44rem; }
+
+        .hero-content h1 {
+            max-width: 100%;
+            font-size: clamp(1.9rem, 4.9vw, 4.15rem);
+            line-height: 1.12;
+            font-weight: 700;
+            letter-spacing: -.055em;
+        }
+
+        .hero-content h1 span { color: var(--leaf); }
+        .hero-content p { margin-top: .7rem; font-size: clamp(.79rem, 1.4vw, .98rem); color: rgb(255 255 255 / .85); }
+
+        .hero-search {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            width: min(100%, 32rem);
+            min-height: 3.4rem;
+            margin-top: clamp(1rem, 2.5vw, 1.6rem);
+            padding-inline: 1rem .75rem;
+            border: 1px solid transparent;
+            border-radius: .9rem;
+            background: var(--surface);
+            color: var(--primary-dark);
+            box-shadow: 0 10px 28px rgb(36 61 41 / .24);
+            transition: box-shadow 180ms var(--ease);
+        }
+
+        .hero-search:focus-within { box-shadow: 0 0 0 3px var(--leaf), 0 10px 28px rgb(36 61 41 / .24); }
+        .hero-search svg { flex: none; width: 1.19rem; height: 1.19rem; }
+        .hero-search input { flex: 1; min-width: 0; height: 3.3rem; color: var(--ink); outline: none; font-size: .92rem; }
+        .hero-search input::placeholder { color: var(--muted); }
+
+        .math-art {
+            position: absolute;
+            inset: 0 0 0 auto;
+            width: min(51%, 35rem);
+            overflow: hidden;
+            opacity: var(--art-opacity, 1);
+            color: var(--leaf);
+            pointer-events: none;
+            background-image: linear-gradient(rgb(163 207 120 / .18) 1px, transparent 1px), linear-gradient(90deg, rgb(163 207 120 / .18) 1px, transparent 1px);
+            background-size: 29px 29px;
+            mask-image: linear-gradient(90deg, transparent 0, #000 27%);
+        }
+
+        .math-ring {
+            position: absolute;
+            top: 50%;
+            left: 54%;
+            width: clamp(9rem, 21vw, 17.5rem);
+            aspect-ratio: 1;
+            transform: translate(-50%, -50%);
+            border: 1px solid rgb(163 207 120 / .78);
+            border-radius: 50%;
+            box-shadow: inset 0 0 3rem rgb(163 207 120 / .08), 0 0 0 1.4rem rgb(163 207 120 / .065);
+        }
+
+        .math-ring::before, .math-ring::after {
+            content: "";
+            position: absolute;
+            inset: 50% -15%;
+            border-top: 1px dashed rgb(163 207 120 / .52);
+        }
+
+        .math-ring::after { rotate: 90deg; }
+
+        .math-angle {
+            position: absolute;
+            top: 27%;
+            left: 47%;
+            width: 23%;
+            aspect-ratio: 1;
+            border: 1px solid rgb(244 189 80 / .78);
+            transform: rotate(-19deg) skewX(-25deg);
+            border-radius: .22rem;
+        }
+
+        .math-formula, .math-symbol {
+            position: absolute;
+            font: italic 1.45rem Georgia, serif;
+            color: rgb(255 255 255 / .8);
+        }
+
+        .math-formula { top: 16%; right: 12%; }
+        .math-symbol { right: 13%; bottom: 17%; color: var(--leaf); font-size: 2.35rem; }
+        .math-point { position: absolute; top: 49%; left: 53.5%; width: .58rem; aspect-ratio: 1; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 .3rem rgb(244 189 80 / .18); }
+
+        .catalog-layout {
+            display: grid;
+            grid-template-columns: minmax(12.25rem, 15rem) minmax(0, 1fr);
+            align-items: start;
+            gap: 1.5rem;
+            margin-top: 1.6rem;
+        }
+
+        .catalog-content { display: grid; min-width: 0; gap: 1.75rem; }
+        .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem .8rem; margin-bottom: .75rem; }
+        .section-heading h2 { font-size: clamp(1.08rem, 1.8vw, 1.32rem); font-weight: 700; letter-spacing: -.025em; overflow-wrap: anywhere; }
+
+        .filter-panel, .teacher-panel, .document-card {
+            border: 1px solid var(--line);
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .filter-panel { padding: 1rem; border-radius: 1rem; }
+        .filter-heading { display: flex; align-items: center; gap: .46rem; margin-bottom: .8rem; }
+        .filter-heading svg { flex: none; width: 1rem; height: 1rem; color: var(--primary-dark); }
+        .filter-heading h2 { margin-right: auto; font-size: .9rem; font-weight: 700; }
+        .filter-group { padding-block: .85rem; border-top: 1px solid var(--line); }
+        .filter-group:last-child { padding-bottom: 0; }
+        .filter-group h3 { margin-bottom: .5rem; color: var(--muted); font-size: .73rem; font-weight: 650; }
+
+        .filter-pills { display: flex; flex-wrap: wrap; gap: .38rem; }
+
+        .filter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: .25rem;
+            padding: .35rem .61rem;
+            min-height: 2rem;
+            max-width: 100%;
+            border: 1px solid var(--line);
+            border-radius: .5rem;
+            color: var(--ink);
+            font-size: .72rem;
+            font-weight: 650;
+            text-align: left;
+            overflow-wrap: anywhere;
+            cursor: pointer;
+            transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+        }
+
+        .filter-pill svg { flex: none; width: .82rem; height: .82rem; }
+        .filter-pill:hover { background: var(--canvas); border-color: var(--primary); }
+        .filter-pill[aria-pressed="true"] { background: var(--primary-dark); border-color: var(--primary-dark); color: white; }
+
+        .text-button { color: var(--primary-dark); font-size: .74rem; font-weight: 650; cursor: pointer; }
+        .text-button:hover { text-decoration: underline; text-underline-offset: .22em; }
+        .results-count { font-size: .79rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+        .folder-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: .72rem;
+        }
+
+        .folder-card {
+            --folder-tint: var(--primary);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            min-width: 0;
+            min-height: 7.75rem;
+            padding: .85rem;
+            border: 1px solid color-mix(in srgb, var(--folder-tint) 43%, white);
+            border-radius: .95rem;
+            background: color-mix(in srgb, var(--folder-tint) 15%, white);
+            text-align: left;
+            cursor: pointer;
+            transition: translate 200ms var(--ease), background-color 180ms ease, border-color 180ms ease, box-shadow 200ms var(--ease);
+        }
+
+        .folder-practice { --folder-tint: var(--leaf); }
+        .folder-archive { --folder-tint: var(--gold); }
+        .folder-books { --folder-tint: var(--apricot); }
+        .folder-top { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .3rem; }
+        .folder-icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .67rem; background: color-mix(in srgb, var(--folder-tint) 42%, white); color: var(--ink); }
+        .folder-icon svg { width: 1.18rem; height: 1.18rem; }
+        .folder-arrow { width: .96rem; height: .96rem; color: var(--muted); transition: translate 200ms var(--ease); }
+        .folder-name { margin-top: .62rem; font-size: .88rem; font-weight: 700; line-height: 1.3; }
+        .folder-count { margin-top: .22rem; font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .folder-card[aria-pressed="true"] { border-color: color-mix(in srgb, var(--folder-tint) 68%, var(--ink)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--folder-tint) 68%, var(--ink)); background: color-mix(in srgb, var(--folder-tint) 28%, white); }
+
+        .document-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+
+        .document-card {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding: .95rem;
+            border-radius: .95rem;
+            transition: translate 200ms var(--ease), box-shadow 200ms ease, border-color 180ms ease;
+        }
+
+        .document-card h3 { margin-top: .62rem; font-size: .98rem; font-weight: 700; line-height: 1.42; overflow-wrap: anywhere; }
+        .document-card p { margin-top: .34rem; color: var(--muted); font-size: .74rem; line-height: 1.52; overflow-wrap: anywhere; }
+        .document-category { display: inline-flex; align-items: center; gap: .3rem; align-self: flex-start; max-width: 100%; padding: .21rem .45rem; border-radius: .35rem; font-size: .65rem; font-weight: 650; line-height: 1.35; }
+        .document-category svg { flex: none; width: .75rem; height: .75rem; }
+        .document-meta { display: flex; flex-wrap: wrap; gap: .15rem .55rem; margin-top: auto; padding-top: .82rem; color: var(--muted); font-size: .68rem; }
+        .document-meta span { overflow-wrap: anywhere; }
+        .document-meta span + span { border-inline-start: 1px solid var(--line); padding-inline-start: .55rem; }
+        .document-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .32rem; margin-top: .72rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+        .document-actions .site-button { min-height: 2.6rem; padding-inline: .58rem; }
+        .document-actions .document-view { flex: 1 1 auto; }
+        .document-actions .icon-button { width: 2.6rem; padding-inline: .35rem; }
+        .document-admin { display: flex; gap: .75rem; margin-top: .55rem; }
+        .document-admin button { min-height: 1.8rem; }
+
+        .announcement-stack { display: grid; gap: .55rem; margin-top: .85rem; }
+        .announcement-banner { min-width: 0; }
+        .announcement-meta { flex-wrap: wrap; overflow-wrap: anywhere; }
+
+        .teacher-panel { margin-top: 1rem; border-radius: 1rem; scroll-margin-top: 5.25rem; }
+        .teacher-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .7rem; padding: .9rem 1rem; }
+        .teacher-heading, .teacher-actions { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+        .teacher-heading > div { min-width: 0; }
+        .teacher-heading h2 { font-size: .97rem; font-weight: 700; }
+        #teacher-badge { display: inline-flex; color: var(--muted); font-size: .71rem; overflow-wrap: anywhere; }
+        .teacher-icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .64rem; background: var(--canvas); color: var(--primary-dark); }
+        .teacher-icon svg { width: 1rem; height: 1rem; }
+        #document-form { border-top: 1px solid var(--line); }
+
+        .site-footer { background: var(--surface); border-top: 1px solid var(--line); }
+        .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; padding-block: 1.2rem; color: var(--muted); font-size: .72rem; }
+
+        #document-results { scroll-margin-top: 5.15rem; }
+        .motion-dialog { position: fixed; inset: 0; z-index: 50; overflow-y: auto; }
+
+        .role-screen {
+            position: fixed;
+            z-index: 40;
+            inset: 0;
+            display: grid;
+            align-items: safe center;
+            justify-items: center;
+            overflow-y: auto;
+            padding: 1rem;
+            background: radial-gradient(ellipse at 18% 10%, rgb(163 207 120 / .29), transparent 55%), var(--canvas);
+        }
+
+        .role-shell {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: min(100%, 55rem);
+            min-height: 27rem;
+            overflow: hidden;
+            border-radius: 1.45rem;
+            border: 1px solid var(--line);
+            box-shadow: 0 24px 70px rgb(36 61 41 / .14), 0 3px 10px rgb(36 61 41 / .08);
+        }
+
+        .role-brand { display: grid; align-content: space-between; gap: 2.8rem; padding: clamp(1.2rem, 4.1vw, 2.65rem); }
+        .role-brand > :not(.math-art) { position: relative; z-index: 1; }
+        .role-brand .brand-icon { background: var(--leaf); color: var(--ink); }
+        .role-brand .math-art { width: 80%; opacity: .69; }
+        .role-brand .math-ring { top: 42%; }
+        .role-brand .math-angle { top: 24%; }
+        .role-brand-name { font-size: clamp(2.3rem, 5.6vw, 4.2rem); font-weight: 700; line-height: 1.04; letter-spacing: -.055em; }
+        .role-brand-author { margin-top: .65rem; color: var(--leaf); font-size: .88rem; font-weight: 650; }
+
+        .role-content { display: grid; align-content: center; padding: clamp(1.15rem, 4vw, 2.65rem); background: var(--surface); }
+        .role-content h2 { margin-bottom: 1.2rem; font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 700; letter-spacing: -.035em; }
+        .role-options { display: grid; gap: .65rem; }
+
+        .role-option {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center;
+            gap: .7rem;
+            padding: .78rem;
+            border: 1px solid var(--line);
+            border-radius: .9rem;
+            background: var(--surface);
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 170ms ease, border-color 170ms ease, translate 180ms var(--ease);
+        }
+
+        .role-option:hover { background: var(--canvas); border-color: var(--primary); }
+        .role-option strong, .role-option small { display: block; }
+        .role-option strong { font-size: .96rem; font-weight: 700; }
+        .role-option small { margin-top: .16rem; font-size: .75rem; color: var(--muted); }
+        .role-option-icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .7rem; background: rgb(163 207 120 / .38); color: var(--ink); }
+        .role-option-teacher .role-option-icon { background: rgb(244 189 80 / .39); }
+        .role-option-icon svg { height: 1.32rem; width: 1.32rem; }
+        .role-arrow { width: 1.02rem; height: 1.02rem; color: var(--primary-dark); transition: translate 180ms var(--ease); }
+
+        @media (hover: hover) {
+            .folder-card:hover, .document-card:focus-within, .document-card:hover { translate: 0 -.19rem; box-shadow: var(--shadow); }
+            .document-card:hover { border-color: rgb(71 134 83 / .46); }
+            .folder-card:hover .folder-arrow, .role-option:hover .role-arrow { translate: .13rem -.13rem; }
+            .role-option:hover { translate: 0 -.125rem; }
+        }
+
+        @media (max-width: 1110px) {
+            .document-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 880px) {
+            .catalog-layout { grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
+            .filter-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .95rem; }
+            .filter-heading { grid-column: 1 / -1; }
+            .filter-group { padding-bottom: 0; }
+        }
+
+        @media (max-width: 660px) {
+            .site-width { width: calc(100% - 1.65rem); }
+            .header-inner { min-height: 4rem; }
+            .header-actions { gap: .3rem; }
+            .header-actions .nav-button { width: 2.55rem; min-height: 2.55rem; padding: .45rem; }
+            .nav-label { display: none; }
+            .nav-count { position: absolute; top: -.23rem; right: -.19rem; }
+            .page-content { padding-top: .85rem; }
+            .catalog-hero { border-radius: 1.05rem; }
+            .catalog-hero .math-art { --art-opacity: .46; width: 55%; }
+            .catalog-hero .math-formula, .catalog-hero .math-symbol { display: none; }
+            .hero-search { min-height: 2.9rem; }
+            .hero-search input { height: 2.85rem; font-size: 1rem; }
+            .catalog-layout { margin-top: 1.05rem; }
+            .catalog-content { gap: 1.3rem; }
+            .folder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+            .folder-card { min-height: 6.8rem; padding: .7rem; }
+            .document-grid { grid-template-columns: minmax(0, 1fr); }
+            .role-shell { grid-template-columns: minmax(0, 1fr); max-width: 25rem; min-height: 0; }
+            .role-brand { gap: 1.3rem; }
+            .role-brand .math-art { width: 63%; }
+            .role-brand-name br { display: none; }
+            .role-brand-name { font-size: clamp(1.9rem, 7vw, 2.65rem); }
+            .role-content h2 { margin-bottom: .75rem; }
+            .role-content { padding-block: 1.15rem 1.35rem; }
+        }
+
+        @media (max-width: 365px) {
+            .site-brand { gap: .44rem; }
+            .site-brand strong { font-size: .79rem; }
+            .site-brand small { font-size: .66rem; }
+            .site-brand .brand-icon { width: 2.18rem; height: 2.18rem; border-radius: .63rem; }
+            .header-actions .nav-button { width: 2.35rem; min-height: 2.35rem; }
+            .filter-panel { padding: .8rem; column-gap: .55rem; }
+        }
+
+        @keyframes surface-enter {
+            from { opacity: .68; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes backdrop-enter {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes diagram-enter {
+            from { opacity: 0; transform: translateX(12px); }
+            to { opacity: var(--art-opacity, 1); transform: translateX(0); }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            #role-selection-screen:not(.hidden) .role-shell { animation: surface-enter 340ms var(--ease) both; }
+            #role-selection-screen.hidden ~ .page-content .hero-content { animation: surface-enter 350ms var(--ease) both; }
+            #role-selection-screen.hidden ~ .page-content .math-art { animation: diagram-enter 650ms var(--ease) both; }
+            .motion-dialog:not(.hidden) { animation: backdrop-enter 170ms ease-out; }
+            .motion-dialog:not(.hidden) > div { animation: surface-enter 260ms var(--ease) both; }
+            #document-form:not(.hidden) { animation: surface-enter 220ms var(--ease) both; }
+            .document-card:nth-child(-n + 9) { animation: surface-enter 230ms var(--ease) both; }
+            .document-card:nth-child(3n + 2) { animation-delay: 25ms; }
+            .document-card:nth-child(3n) { animation-delay: 50ms; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+            .folder-card:hover, .document-card:hover, .document-card:focus-within, .role-option:hover, .folder-card:hover .folder-arrow, .role-option:hover .role-arrow, .site-button:active { translate: none; scale: none; }
         }
     </style>
 </head>
-<body class="bg-[#F4F8EF] text-[#243D29] font-sans antialiased min-h-screen flex flex-col">
+<body class="font-sans antialiased min-h-screen flex flex-col">
 
-    <!-- MÀN HÌNH CHỌN ĐỐI TƯỢNG SỬ DỤNG (HIỆN KHI MỚI TRUY CẬP) -->
-    <div id="role-selection-screen" class="fixed inset-0 z-40 bg-[#F4F8EF] flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
-        <div class="max-w-3xl w-full space-y-7 sm:space-y-9 my-auto">
-            <!-- Logo & Lời chào -->
-            <div class="text-center space-y-3">
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#478653] to-[#386b42] text-white flex items-center justify-center mx-auto shadow-lg">
-                    <i data-lucide="book-open-check" class="w-9 h-9 sm:w-10 sm:h-10"></i>
+    <div id="role-selection-screen" class="role-screen" role="dialog" aria-modal="true" aria-labelledby="role-title">
+        <div class="role-shell">
+            <div class="role-brand">
+                <span class="brand-icon"><i data-lucide="book-open-check" aria-hidden="true"></i></span>
+                <div>
+                    <p class="role-brand-name">Kho tài liệu <br>Toán</p>
+                    <p class="role-brand-author">Thầy Phúc Khải</p>
                 </div>
-                <div class="space-y-1">
-                    <p class="text-xs sm:text-sm font-bold text-[#478653] uppercase tracking-widest">Kho Tài Liệu Toán • Thầy Phúc Khải</p>
-                    <h2 class="text-2xl sm:text-4xl font-bold text-[#243D29] tracking-tight">CHỌN ĐỐI TƯỢNG SỬ DỤNG</h2>
-                    <p class="text-xs sm:text-sm text-[#243D29]/75 max-w-md mx-auto">Vui lòng chọn vai trò của bạn để tiếp tục vào hệ thống học liệu trực tuyến</p>
+                <div class="math-art" aria-hidden="true">
+                    <span class="math-ring"></span>
+                    <span class="math-angle"></span>
+                    <span class="math-formula">f(x)</span>
+                    <span class="math-symbol">π</span>
                 </div>
             </div>
-
-            <!-- 2 Khung lựa chọn: Học sinh & Giáo viên -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-                <!-- Khung 1: Học sinh -->
-                <button type="button" onclick="selectUserRole('student')" class="group text-left bg-white hover:bg-[#A3CF78]/20 rounded-3xl border-2 border-[#478653]/25 hover:border-[#478653] p-6 sm:p-8 shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col justify-between space-y-6 cursor-pointer">
-                    <div class="space-y-4">
-                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#A3CF78]/40 group-hover:bg-[#478653] text-[#243D29] group-hover:text-white flex items-center justify-center transition-colors">
-                            <i data-lucide="graduation-cap" class="w-8 h-8"></i>
-                        </div>
-                        <div class="space-y-1.5">
-                            <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#A3CF78]/45 text-[#243D29] uppercase tracking-wider">Truy cập tự do</span>
-                            <h3 class="text-xl sm:text-2xl font-bold text-[#243D29]">Học sinh</h3>
-                            <p class="text-xs sm:text-sm text-[#243D29]/75 leading-relaxed">Xem tài liệu học tập, đề ôn thi, đề thi sưu tầm, sách giáo khoa theo Khối/Lớp và theo dõi lịch kiểm tra.</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between pt-3 border-t border-[#478653]/15 text-sm font-bold text-[#478653] group-hover:translate-x-1 transition-transform">
-                        <span>Vào kho tài liệu ngay</span>
-                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
-                    </div>
-                </button>
-
-                <!-- Khung 2: Giáo viên -->
-                <button type="button" onclick="selectUserRole('teacher')" class="group text-left bg-white hover:bg-[#F4BD50]/20 rounded-3xl border-2 border-[#478653]/25 hover:border-[#F4BD50] p-6 sm:p-8 shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col justify-between space-y-6 cursor-pointer">
-                    <div class="space-y-4">
-                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#F4BD50]/45 group-hover:bg-[#F4BD50] text-[#243D29] flex items-center justify-center transition-colors">
-                            <i data-lucide="shield-check" class="w-8 h-8"></i>
-                        </div>
-                        <div class="space-y-1.5">
-                            <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#F4BD50]/45 text-[#243D29] uppercase tracking-wider">Khu vực quản trị</span>
-                            <h3 class="text-xl sm:text-2xl font-bold text-[#243D29]">Giáo viên</h3>
-                            <p class="text-xs sm:text-sm text-[#243D29]/75 leading-relaxed">Đăng tải tài liệu, quản lý danh sách Khối & Lớp, đặt mật khẩu lớp và gửi thông báo.</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between pt-3 border-t border-[#478653]/15 text-sm font-bold text-[#243D29] group-hover:translate-x-1 transition-transform">
-                        <span>Đăng nhập quản lý</span>
-                        <i data-lucide="log-in" class="w-5 h-5 text-[#478653]"></i>
-                    </div>
-                </button>
+            <div class="role-content">
+                <h2 id="role-title">Chọn đối tượng</h2>
+                <div class="role-options">
+                    <button type="button" onclick="selectUserRole('student')" class="role-option">
+                        <span class="role-option-icon"><i data-lucide="graduation-cap" aria-hidden="true"></i></span>
+                        <span><strong>Học sinh</strong><small>Vào kho tài liệu</small></span>
+                        <i data-lucide="arrow-up-right" aria-hidden="true" class="role-arrow"></i>
+                    </button>
+                    <button type="button" onclick="selectUserRole('teacher')" class="role-option role-option-teacher">
+                        <span class="role-option-icon"><i data-lucide="shield-check" aria-hidden="true"></i></span>
+                        <span><strong>Giáo viên</strong><small>Đăng nhập quản lý</small></span>
+                        <i data-lucide="arrow-up-right" aria-hidden="true" class="role-arrow"></i>
+                    </button>
+                </div>
             </div>
-
-            <p class="text-center text-xs text-[#243D29]/60 font-medium">Chúc các em học sinh học tập thật tốt!</p>
         </div>
     </div>
 
-    <!-- Thông báo nổi (Toast Notification) -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none" role="status"></div>
 
-    <!-- Thanh điều hướng (Header) -->
-    <header class="bg-white/95 backdrop-blur-md border-b-2 border-[#478653]/20 sticky top-0 z-30 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16 sm:h-20">
-                <!-- Logo & Tiêu đề -->
-                <div class="flex items-center gap-3">
-                    <button type="button" onclick="openRoleSelectionScreen()" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#478653] to-[#386b42] text-white flex items-center justify-center shadow-md shrink-0 cursor-pointer hover:opacity-95 transition" title="Quay lại màn hình chọn đối tượng">
-                        <i data-lucide="book-open-check" class="w-6 h-6"></i>
-                    </button>
-                    <div>
-                        <h1 class="text-base sm:text-xl font-bold text-[#243D29] tracking-tight leading-tight">Kho Tài Liệu Toán</h1>
-                        <p class="text-xs sm:text-sm font-semibold text-[#478653]">Thầy Phúc Khải</p>
-                    </div>
-                </div>
-
-                <!-- Khu vực nút hành động -->
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <!-- Nút quay lại chọn đối tượng -->
-                    <button type="button" onclick="openRoleSelectionScreen()" class="inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-[#F4F8EF] hover:bg-[#A3CF78]/35 text-[#243D29] border border-[#478653]/25 text-xs sm:text-sm font-semibold transition cursor-pointer" title="Đổi vai trò Học sinh / Giáo viên">
-                        <i data-lucide="users" class="w-4 h-4 text-[#478653]"></i>
-                        <span class="hidden sm:inline">Đổi đối tượng</span>
-                    </button>
-
-                    <!-- Ô / Nút Thông báo dành riêng cho Học sinh (Luôn hiển thị) -->
-                    <button id="btn-student-announcements" onclick="openStudentAnnouncementsModal()" class="relative inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#F4BD50]/25 hover:bg-[#F4BD50]/45 text-[#243D29] border border-[#F4BD50] text-xs sm:text-sm font-bold transition shadow-2xs cursor-pointer" title="Xem bảng thông báo & lịch kiểm tra">
-                        <i data-lucide="bell-ring" class="w-4 h-4 text-[#b57c14]"></i>
-                        <span>Thông báo</span>
-                        <span id="student-ann-badge" class="hidden px-1.5 py-0.5 rounded-full bg-[#478653] text-white text-[11px] font-bold leading-none">0</span>
-                    </button>
-
-                    <span id="teacher-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F4F8EF] text-[#243D29] border border-[#478653]/40">
-                        <span class="w-2 h-2 rounded-full bg-[#478653] animate-pulse"></span>
-                        <span id="teacher-name-display">Chế độ Giáo viên</span>
-                    </span>
-
-                    <button id="btn-manage-announcements" onclick="openAnnouncementModal()" class="hidden items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#F4BD50] hover:bg-[#e5ad3e] text-[#243D29] text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
-                        <i data-lucide="megaphone" class="w-4 h-4"></i>
-                        <span class="hidden md:inline">Đăng thông báo</span>
-                        <span id="header-ann-count" class="px-1.5 py-0.2 rounded-full bg-[#243D29]/15 text-[11px] font-bold">0</span>
-                    </button>
-
-                    <button id="btn-manage-classes" onclick="openClassManagerModal()" class="hidden items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#A3CF78] hover:bg-[#91bf63] text-[#243D29] text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
-                        <i data-lucide="folder-cog" class="w-4 h-4"></i>
-                        <span class="hidden md:inline">Quản lý Khối & Lớp</span>
-                    </button>
-                    
-                    <button id="btn-open-login" onclick="openLoginModal()" class="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#478653] hover:bg-[#386b42] text-white text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
-                        <i data-lucide="lock" class="w-4 h-4"></i>
-                        <span>Đăng nhập Giáo viên</span>
-                    </button>
-
-                    <button id="btn-logout" onclick="handleLogout()" class="hidden items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#F4F8EF] hover:bg-red-50 text-[#243D29] hover:text-red-700 border border-[#478653]/25 hover:border-red-300 text-xs sm:text-sm font-semibold transition cursor-pointer">
-                        <i data-lucide="log-out" class="w-4 h-4"></i>
-                        <span>Đăng xuất</span>
-                    </button>
-                </div>
+    <header class="site-header">
+        <div class="site-width header-inner">
+            <div class="site-brand">
+                <span class="brand-icon"><i data-lucide="book-open-check" aria-hidden="true"></i></span>
+                <span><strong>Thầy Phúc Khải</strong><small>Kho tài liệu Toán</small></span>
             </div>
+
+            <nav class="header-actions" aria-label="Thao tác trên trang">
+                <button type="button" onclick="openRoleSelectionScreen()" class="site-button nav-button" aria-label="Đổi đối tượng" title="Đổi đối tượng">
+                    <i data-lucide="users" aria-hidden="true"></i>
+                    <span class="nav-label">Đổi đối tượng</span>
+                </button>
+                <button type="button" id="btn-student-announcements" onclick="openStudentAnnouncementsModal()" class="site-button nav-button notification-button" aria-label="Thông báo" title="Thông báo">
+                    <i data-lucide="bell" aria-hidden="true"></i>
+                    <span class="nav-label">Thông báo</span>
+                    <span id="student-ann-badge" class="hidden nav-count">0</span>
+                </button>
+                <button type="button" id="btn-open-login" onclick="openLoginModal()" class="site-button button-primary nav-button" aria-label="Đăng nhập Giáo viên" title="Đăng nhập Giáo viên">
+                    <i data-lucide="lock-keyhole" aria-hidden="true"></i>
+                    <span class="nav-label">Đăng nhập</span>
+                </button>
+                <button type="button" id="btn-logout" onclick="handleLogout()" class="site-button nav-button hidden" aria-label="Đăng xuất" title="Đăng xuất">
+                    <i data-lucide="log-out" aria-hidden="true"></i>
+                    <span class="nav-label">Đăng xuất</span>
+                </button>
+            </nav>
         </div>
     </header>
 
-    <!-- BANNER THÔNG BÁO & LỊCH KIỂM TRA ĐẦU TRANG (HỖ TRỢ NHIỀU THÔNG BÁO THEO KHỐI/LỚP) -->
-    <div id="announcement-banner-wrapper" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5">
-        <div id="announcements-list-container" class="space-y-2.5"></div>
-    </div>
+    <main class="site-width page-content" id="main-content">
+        <section class="catalog-hero" aria-labelledby="page-title">
+            <div class="hero-content">
+                <h1 id="page-title">Kho tài liệu <span>Toán</span></h1>
+                <p>Tra cứu học liệu, đề thi và sách giáo khoa theo khối lớp.</p>
+                <form class="hero-search" role="search" onsubmit="showSearchResults(event)">
+                    <label for="search-input" class="sr-only">Tìm kiếm tên tài liệu</label>
+                    <i data-lucide="search" aria-hidden="true"></i>
+                    <input type="search" id="search-input" oninput="applyFilters()" placeholder="Tìm kiếm tên tài liệu..." autocomplete="off" enterkeyhint="search">
+                </form>
+            </div>
+            <div class="math-art" aria-hidden="true">
+                <span class="math-ring"></span>
+                <span class="math-angle"></span>
+                <span class="math-formula">f(x)</span>
+                <span class="math-symbol">π</span>
+                <span class="math-point"></span>
+            </div>
+        </section>
 
-    <!-- Nội dung chính -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <section id="announcement-banner-wrapper" class="hidden" aria-label="Thông báo đã ghim">
+            <div id="announcements-list-container" class="announcement-stack"></div>
+        </section>
 
-        <!-- BẢNG ĐIỀU KHIỂN GIÁO VIÊN (Chỉ hiển thị khi đã đăng nhập) -->
-        <section id="teacher-dashboard" class="hidden bg-white rounded-2xl border-2 border-[#478653] shadow-md overflow-hidden transition-all">
-            <div class="bg-gradient-to-r from-[#243D29] to-[#478653] px-5 py-4 flex flex-wrap justify-between items-center gap-3 text-white">
-                <div class="flex items-center gap-2.5">
-                    <i data-lucide="folder-plus" class="w-5 h-5 text-[#F4BD50]"></i>
-                    <h2 id="form-panel-title" class="font-bold text-base sm:text-lg">Bảng điều khiển Giáo viên: Đăng tài liệu / Đề thi mới</h2>
+        <section id="teacher-dashboard" class="teacher-panel hidden" aria-labelledby="form-panel-title">
+            <div class="teacher-toolbar">
+                <div class="teacher-heading">
+                    <span class="teacher-icon"><i data-lucide="layout-dashboard" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="form-panel-title">Quản lý học liệu</h2>
+                        <span id="teacher-badge" class="hidden"><span id="teacher-name-display">Chế độ Giáo viên</span></span>
+                    </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="openAnnouncementModal()" class="text-xs bg-[#F4BD50] hover:bg-[#e5ad3e] text-[#243D29] px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm">
-                        <i data-lucide="megaphone" class="w-3.5 h-3.5"></i>
+                <div class="teacher-actions">
+                    <button type="button" id="btn-manage-announcements" onclick="openAnnouncementModal()" class="site-button hidden">
+                        <i data-lucide="megaphone" aria-hidden="true"></i>
                         <span>Đăng thông báo</span>
+                        <span id="header-ann-count" class="toolbar-count">0</span>
                     </button>
-                    <button type="button" onclick="openClassManagerModal()" class="text-xs bg-[#A3CF78] hover:bg-[#91bf63] text-[#243D29] px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm">
-                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                        <span>Khối / Lớp & Mật khẩu</span>
+                    <button type="button" id="btn-manage-classes" onclick="openClassManagerModal()" class="site-button hidden">
+                        <i data-lucide="folder-cog" aria-hidden="true"></i>
+                        <span>Quản lý khối / lớp</span>
                     </button>
-                    <button type="button" id="btn-clean-samples" onclick="cleanAllSampleData()" class="hidden text-xs bg-[#243D29] hover:bg-red-700 text-white px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 cursor-pointer shadow-sm" title="Xóa các bài mẫu khởi tạo ban đầu">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <button type="button" id="btn-clean-samples" onclick="cleanAllSampleData()" class="site-button hidden" title="Xóa các bài mẫu khởi tạo ban đầu">
+                        <i data-lucide="trash-2" aria-hidden="true"></i>
                         <span>Dọn bài mẫu</span>
                     </button>
-                    <button type="button" onclick="toggleFormCollapse()" class="text-xs bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1 cursor-pointer">
-                        <span id="toggle-form-text">Thu gọn</span>
-                        <i id="toggle-form-icon" data-lucide="chevron-up" class="w-4 h-4"></i>
+                    <button type="button" id="btn-toggle-document-form" onclick="toggleFormCollapse()" class="site-button button-primary" aria-controls="document-form" aria-expanded="false">
+                        <i id="toggle-form-icon" data-lucide="plus" aria-hidden="true"></i>
+                        <span id="toggle-form-text">Đăng tài liệu</span>
                     </button>
                 </div>
             </div>
 
-            <form id="document-form" onsubmit="handleSaveDocument(event)" class="p-5 sm:p-6 space-y-4">
+            <form id="document-form" onsubmit="handleSaveDocument(event)" class="hidden p-5 sm:p-6 space-y-4">
                 <input type="hidden" id="edit-doc-id" value="">
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -275,188 +726,127 @@
             </form>
         </section>
 
-        <!-- KHU VỰC CHỌN KHỐI, HỆ THỐNG THƯ MỤC & LỌC LỚP DÀNH CHO HỌC SINH -->
-        <section class="bg-white rounded-2xl border border-[#478653]/20 p-4 sm:p-6 shadow-xs space-y-6">
-            <!-- Bước 1: Chọn Khối học & Tìm kiếm -->
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div class="space-y-2">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-[#243D29] bg-[#F4BD50]/45 px-2.5 py-0.5 rounded-md uppercase tracking-wider">Bước 1</span>
-                        <span class="text-xs font-semibold text-[#243D29]/75 uppercase tracking-wider">Chọn Khối học</span>
+        <div class="catalog-layout">
+            <section class="filter-panel" aria-labelledby="filters-title">
+                <div class="filter-heading">
+                    <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+                    <h2 id="filters-title">Bộ lọc</h2>
+                    <button type="button" onclick="resetAllFilters()" class="text-button">Đặt lại bộ lọc</button>
+                </div>
+                <div class="filter-group">
+                    <h3 id="grade-filter-label">Khối học</h3>
+                    <div id="grade-filter-tabs" class="filter-pills" role="group" aria-labelledby="grade-filter-label"></div>
+                </div>
+                <div class="filter-group">
+                    <h3 id="class-filter-label">Lớp học</h3>
+                    <div id="class-filter-pills" class="filter-pills" role="group" aria-labelledby="class-filter-label"></div>
+                </div>
+            </section>
+
+            <div class="catalog-content">
+                <section aria-labelledby="folders-title">
+                    <div class="section-heading">
+                        <h2 id="folders-title">Thư mục</h2>
+                        <button type="button" id="btn-show-all-folders" onclick="setCategoryFilter('ALL')" class="text-button hidden">Bỏ lọc thư mục</button>
                     </div>
-                    <div id="grade-filter-tabs" class="flex flex-wrap gap-2">
+                    <div id="folder-cards-grid" class="folder-grid">
+                        <button type="button" onclick="toggleFolderSelection('Tài liệu học tập')" data-folder="Tài liệu học tập" class="folder-card folder-study" aria-pressed="false">
+                            <span class="folder-top">
+                                <span class="folder-icon"><i data-lucide="folder-open" aria-hidden="true"></i></span>
+                                <i data-lucide="arrow-up-right" class="folder-arrow" aria-hidden="true"></i>
+                            </span>
+                            <span class="folder-name">Tài liệu học tập</span>
+                            <span class="folder-count"><span id="count-folder-1">0</span> tài liệu</span>
+                        </button>
+                        <button type="button" onclick="toggleFolderSelection('Đề ôn thi')" data-folder="Đề ôn thi" class="folder-card folder-practice" aria-pressed="false">
+                            <span class="folder-top">
+                                <span class="folder-icon"><i data-lucide="file-check-2" aria-hidden="true"></i></span>
+                                <i data-lucide="arrow-up-right" class="folder-arrow" aria-hidden="true"></i>
+                            </span>
+                            <span class="folder-name">Đề ôn thi</span>
+                            <span class="folder-count"><span id="count-folder-2">0</span> tài liệu</span>
+                        </button>
+                        <button type="button" onclick="toggleFolderSelection('Đề thi các năm (sưu tầm)')" data-folder="Đề thi các năm (sưu tầm)" class="folder-card folder-archive" aria-pressed="false">
+                            <span class="folder-top">
+                                <span class="folder-icon"><i data-lucide="archive" aria-hidden="true"></i></span>
+                                <i data-lucide="arrow-up-right" class="folder-arrow" aria-hidden="true"></i>
+                            </span>
+                            <span class="folder-name">Đề thi các năm</span>
+                            <span class="folder-count"><span id="count-folder-3">0</span> tài liệu</span>
+                        </button>
+                        <button type="button" onclick="toggleFolderSelection('Sách giáo khoa')" data-folder="Sách giáo khoa" class="folder-card folder-books" aria-pressed="false">
+                            <span class="folder-top">
+                                <span class="folder-icon"><i data-lucide="book-open" aria-hidden="true"></i></span>
+                                <i data-lucide="arrow-up-right" class="folder-arrow" aria-hidden="true"></i>
+                            </span>
+                            <span class="folder-name">Sách giáo khoa</span>
+                            <span class="folder-count"><span id="count-folder-4">0</span> tài liệu</span>
+                        </button>
                     </div>
-                </div>
+                </section>
 
-                <!-- Tìm kiếm nhanh -->
-                <div class="w-full lg:w-80 space-y-1.5">
-                    <span class="text-xs font-semibold text-[#243D29]/70 uppercase tracking-wider block">Tìm kiếm nhanh tài liệu</span>
-                    <div class="relative">
-                        <i data-lucide="search" class="w-4 h-4 text-[#478653] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="search-input" oninput="applyFilters()" placeholder="Nhập tên chuyên đề, đề thi..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-[#478653]/30 focus:border-[#478653] focus:ring-2 focus:ring-[#A3CF78]/40 outline-none text-sm transition bg-[#F4F8EF]/60 focus:bg-white">
+                <section id="document-results" aria-labelledby="list-heading-text">
+                    <div class="section-heading">
+                        <h2 id="list-heading-text" tabindex="-1">Tất cả tài liệu</h2>
+                        <span id="results-count" class="results-count" aria-live="polite"><span id="doc-count-badge">0</span> tài liệu</span>
                     </div>
-                </div>
-            </div>
 
-            <hr class="border-[#478653]/10">
-
-            <!-- Bước 2: Hệ thống Thư mục trực quan trong Khối -->
-            <div class="space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-[#243D29] bg-[#F4BD50]/45 px-2.5 py-0.5 rounded-md uppercase tracking-wider">Bước 2</span>
-                        <span class="text-xs font-semibold text-[#243D29]/75 uppercase tracking-wider">
-                            Thư mục học liệu <span id="current-grade-label" class="text-[#478653] font-bold">(Tất cả các khối)</span>
-                        </span>
+                    <!-- Trạng thái đang tải -->
+                    <div id="loading-state" class="py-12 text-center space-y-3">
+                        <div class="w-8 h-8 border-4 border-[#A3CF78] border-t-[#478653] rounded-full animate-spin mx-auto"></div>
+                        <p class="text-sm text-[#243D29]/70 font-medium">Đang tải kho học liệu...</p>
                     </div>
-                    <button id="btn-show-all-folders" onclick="setCategoryFilter('ALL')" class="text-xs font-bold text-[#478653] hover:text-[#243D29] hover:underline cursor-pointer">
-                        Hiển thị tất cả thư mục
-                    </button>
-                </div>
 
-                <!-- Lưới 4 Thư mục lớn -->
-                <div id="folder-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- Thư mục 1: Tài liệu học tập (Chủ đạo #478653) -->
-                    <button type="button" onclick="toggleFolderSelection('Tài liệu học tập')" data-folder="Tài liệu học tập" class="folder-card group text-left p-4 rounded-2xl border-2 border-[#478653]/20 bg-[#F4F8EF]/70 hover:bg-[#478653]/10 hover:border-[#478653] transition-all flex items-start gap-3.5 cursor-pointer">
-                        <div class="w-12 h-12 rounded-xl bg-[#478653]/15 text-[#478653] group-hover:bg-[#478653] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
-                            <i data-lucide="folder-open" class="w-6 h-6"></i>
+                    <!-- Trạng thái không tìm thấy bài -->
+                    <div id="empty-state" class="hidden bg-white rounded-2xl border border-[#478653]/25 p-10 text-center space-y-3">
+                        <div class="w-14 h-14 rounded-full bg-[#F4F8EF] text-[#478653] flex items-center justify-center mx-auto">
+                            <i data-lucide="folder-search" class="w-7 h-7"></i>
                         </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-bold text-[#243D29] text-sm sm:text-base truncate">Tài liệu học tập</h3>
-                                <span id="count-folder-1" class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#478653]/15 text-[#243D29]">0</span>
-                            </div>
-                            <p class="text-xs text-[#243D29]/70 mt-1 line-clamp-2">Lý thuyết trọng tâm, chuyên đề và phiếu bài tập theo buổi học.</p>
-                        </div>
-                    </button>
-
-                    <!-- Thư mục 2: Đề ôn thi (Phụ #A3CF78) -->
-                    <button type="button" onclick="toggleFolderSelection('Đề ôn thi')" data-folder="Đề ôn thi" class="folder-card group text-left p-4 rounded-2xl border-2 border-[#478653]/20 bg-[#F4F8EF]/70 hover:bg-[#A3CF78]/25 hover:border-[#7fb34d] transition-all flex items-start gap-3.5 cursor-pointer">
-                        <div class="w-12 h-12 rounded-xl bg-[#A3CF78]/35 text-[#243D29] group-hover:bg-[#A3CF78] group-hover:text-[#243D29] flex items-center justify-center shrink-0 transition-colors">
-                            <i data-lucide="file-check-2" class="w-6 h-6"></i>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-bold text-[#243D29] text-sm sm:text-base truncate">Đề ôn thi</h3>
-                                <span id="count-folder-2" class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#A3CF78]/40 text-[#243D29]">0</span>
-                            </div>
-                            <p class="text-xs text-[#243D29]/70 mt-1 line-clamp-2">Hệ thống đề ôn tập giữa kỳ, cuối kỳ và đề luyện tập có đáp án.</p>
-                        </div>
-                    </button>
-
-                    <!-- Thư mục 3: Đề thi các năm (sưu tầm) (Điểm nhấn #F4BD50) -->
-                    <button type="button" onclick="toggleFolderSelection('Đề thi các năm (sưu tầm)')" data-folder="Đề thi các năm (sưu tầm)" class="folder-card group text-left p-4 rounded-2xl border-2 border-[#478653]/20 bg-[#F4F8EF]/70 hover:bg-[#F4BD50]/20 hover:border-[#F4BD50] transition-all flex items-start gap-3.5 cursor-pointer">
-                        <div class="w-12 h-12 rounded-xl bg-[#F4BD50]/35 text-[#8c5d08] group-hover:bg-[#F4BD50] group-hover:text-[#243D29] flex items-center justify-center shrink-0 transition-colors">
-                            <i data-lucide="archive" class="w-6 h-6"></i>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-bold text-[#243D29] text-sm sm:text-base truncate">Đề thi các năm (sưu tầm)</h3>
-                                <span id="count-folder-3" class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#F4BD50]/45 text-[#243D29]">0</span>
-                            </div>
-                            <p class="text-xs text-[#243D29]/70 mt-1 line-clamp-2">Tuyển tập đề thi chính thức, đề tham khảo các trường & sở qua các năm.</p>
-                        </div>
-                    </button>
-
-                    <!-- Thư mục 4: Sách giáo khoa (Màu #F5B062) -->
-                    <button type="button" onclick="toggleFolderSelection('Sách giáo khoa')" data-folder="Sách giáo khoa" class="folder-card group text-left p-4 rounded-2xl border-2 border-[#F5B062]/45 bg-[#F5B062]/10 hover:bg-[#F5B062]/20 hover:border-[#F5B062] transition-all flex items-start gap-3.5 cursor-pointer">
-                        <div class="w-12 h-12 rounded-xl bg-[#F5B062]/35 text-[#243D29] group-hover:bg-[#F5B062] group-hover:text-[#243D29] flex items-center justify-center shrink-0 transition-colors">
-                            <i data-lucide="book-open" class="w-6 h-6"></i>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-bold text-[#243D29] text-sm sm:text-base truncate">Sách giáo khoa</h3>
-                                <span id="count-folder-4" class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#F5B062]/45 text-[#243D29]">0</span>
-                            </div>
-                            <p class="text-xs text-[#243D29]/70 mt-1 line-clamp-2">SGK, sách bài tập và tài liệu chuẩn theo từng khối lớp.</p>
-                        </div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Bước 3: Lọc chi tiết theo Lớp học -->
-            <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#478653]/10">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs font-bold text-[#243D29] bg-[#F4BD50]/45 px-2.5 py-0.5 rounded-md uppercase tracking-wider">Bước 3</span>
-                    <span class="text-xs font-semibold text-[#243D29]/75 uppercase tracking-wider">Lọc theo Lớp:</span>
-                    <div id="class-filter-pills" class="flex flex-wrap gap-1.5">
+                        <h3 class="text-base font-bold text-[#243D29]">Không tìm thấy tài liệu phù hợp</h3>
+                        <p class="text-sm text-[#243D29]/70 max-w-md mx-auto">Thử thay đổi bộ lọc Khối, Lớp hoặc nhập từ khóa tìm kiếm khác nhé.</p>
+                        <button onclick="resetAllFilters()" class="mt-2 px-4 py-2 rounded-xl bg-[#478653] text-white text-sm font-bold hover:bg-[#386b42] transition cursor-pointer">
+                            Xem tất cả tài liệu
+                        </button>
                     </div>
-                </div>
-            </div>
-        </section>
 
-        <!-- THỐNG KÊ NHANH & DANH SÁCH THẺ TÀI LIỆU -->
-        <section class="space-y-4">
-            <div class="flex flex-wrap justify-between items-center gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-[#243D29] flex items-center gap-2">
-                    <i data-lucide="library" class="w-5 h-5 text-[#478653]"></i>
-                    <span id="list-heading-text">Tất cả tài liệu</span>
-                    <span id="doc-count-badge" class="ml-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F4BD50]/50 text-[#243D29]">0</span>
-                </h2>
-                <button onclick="resetAllFilters()" class="text-xs sm:text-sm text-[#478653] hover:text-[#243D29] font-bold hover:underline cursor-pointer">
-                    Đặt lại bộ lọc
-                </button>
-            </div>
+                    <!-- Trạng thái Lớp đang được bảo vệ bằng mật khẩu -->
+                    <div id="locked-class-state" class="hidden bg-white rounded-2xl border-2 border-[#F4BD50] p-8 sm:p-10 text-center space-y-4 shadow-sm">
+                        <div class="w-16 h-16 rounded-2xl bg-[#F4BD50]/35 text-[#243D29] flex items-center justify-center mx-auto shadow-inner">
+                            <i data-lucide="lock-keyhole" class="w-8 h-8 text-[#478653]"></i>
+                        </div>
+                        <div class="space-y-1.5 max-w-md mx-auto">
+                            <h3 class="text-lg font-bold text-[#243D29]">Tài liệu riêng của <span id="locked-class-name" class="text-[#478653]">Lớp</span></h3>
+                            <p class="text-xs sm:text-sm text-[#243D29]/70">Giáo viên đã đặt mã truy cập cho lớp này. Vui lòng nhập mật khẩu lớp để mở khóa tài liệu và đề thi.</p>
+                        </div>
+                        <form onsubmit="handleUnlockClassSubmit(event)" class="max-w-xs mx-auto flex flex-col sm:flex-row gap-2 pt-1">
+                            <input type="password" id="unlock-class-password-input" required placeholder="Nhập mã lớp..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-[#478653]/35 focus:border-[#478653] focus:ring-2 focus:ring-[#A3CF78]/50 outline-none text-sm text-center font-semibold tracking-wider">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#478653] hover:bg-[#386b42] text-white text-sm font-bold transition shadow-sm cursor-pointer shrink-0">
+                                Mở khóa
+                            </button>
+                        </form>
+                    </div>
 
-            <!-- Trạng thái đang tải -->
-            <div id="loading-state" class="py-12 text-center space-y-3">
-                <div class="w-8 h-8 border-4 border-[#A3CF78] border-t-[#478653] rounded-full animate-spin mx-auto"></div>
-                <p class="text-sm text-[#243D29]/70 font-medium">Đang tải kho học liệu...</p>
+                    <!-- Lưới thẻ tài liệu (Card Grid) -->
+                    <div id="documents-grid" class="document-grid">
+                    </div>
+                </section>
             </div>
-
-            <!-- Trạng thái không tìm thấy bài -->
-            <div id="empty-state" class="hidden bg-white rounded-2xl border border-[#478653]/25 p-10 text-center space-y-3">
-                <div class="w-14 h-14 rounded-full bg-[#F4F8EF] text-[#478653] flex items-center justify-center mx-auto">
-                    <i data-lucide="folder-search" class="w-7 h-7"></i>
-                </div>
-                <h3 class="text-base font-bold text-[#243D29]">Không tìm thấy tài liệu phù hợp</h3>
-                <p class="text-sm text-[#243D29]/70 max-w-md mx-auto">Thử thay đổi bộ lọc Khối, Lớp hoặc nhập từ khóa tìm kiếm khác nhé.</p>
-                <button onclick="resetAllFilters()" class="mt-2 px-4 py-2 rounded-xl bg-[#478653] text-white text-sm font-bold hover:bg-[#386b42] transition cursor-pointer">
-                    Xem tất cả tài liệu
-                </button>
-            </div>
-
-            <!-- Trạng thái Lớp đang được bảo vệ bằng mật khẩu -->
-            <div id="locked-class-state" class="hidden bg-white rounded-2xl border-2 border-[#F4BD50] p-8 sm:p-10 text-center space-y-4 shadow-sm">
-                <div class="w-16 h-16 rounded-2xl bg-[#F4BD50]/35 text-[#243D29] flex items-center justify-center mx-auto shadow-inner">
-                    <i data-lucide="lock-keyhole" class="w-8 h-8 text-[#478653]"></i>
-                </div>
-                <div class="space-y-1.5 max-w-md mx-auto">
-                    <h3 class="text-lg font-bold text-[#243D29]">Tài liệu riêng của <span id="locked-class-name" class="text-[#478653]">Lớp</span></h3>
-                    <p class="text-xs sm:text-sm text-[#243D29]/70">Giáo viên đã đặt mã truy cập cho lớp này. Vui lòng nhập mật khẩu lớp để mở khóa tài liệu và đề thi.</p>
-                </div>
-                <form onsubmit="handleUnlockClassSubmit(event)" class="max-w-xs mx-auto flex flex-col sm:flex-row gap-2 pt-1">
-                    <input type="password" id="unlock-class-password-input" required placeholder="Nhập mã lớp..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-[#478653]/35 focus:border-[#478653] focus:ring-2 focus:ring-[#A3CF78]/50 outline-none text-sm text-center font-semibold tracking-wider">
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#478653] hover:bg-[#386b42] text-white text-sm font-bold transition shadow-sm cursor-pointer shrink-0">
-                        Mở khóa
-                    </button>
-                </form>
-            </div>
-
-            <!-- Lưới thẻ tài liệu (Card Grid) -->
-            <div id="documents-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            </div>
-        </section>
-
+        </div>
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-white border-t border-[#478653]/20 mt-12 py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs sm:text-sm text-[#243D29]/80">
-            <p>© 2026 <strong class="text-[#243D29]">Kho Tài Liệu Toán - Thầy Phúc Khải</strong>. Phục vụ học tập & ôn luyện trực tuyến.</p>
-            <p class="flex items-center gap-1.5 font-semibold text-[#478653]">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#F4BD50]"></span>
-                <span>Chúc các em học sinh học tập thật tốt!</span>
-            </p>
+    <footer class="site-footer">
+        <div class="site-width footer-inner">
+            <p>© 2026 Kho Tài Liệu Toán · Thầy Phúc Khải</p>
+            <p>Chúc các em học sinh học tập thật tốt!</p>
         </div>
     </footer>
 
     <!-- MODAL 1: TRÌNH XEM TÀI LIỆU TRỰC TIẾP (PREVIEW MODAL) -->
-    <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-[#243D29]/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+    <div id="preview-modal" class="motion-dialog fixed inset-0 z-50 hidden bg-[#243D29]/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
         <div class="bg-white w-full max-w-6xl h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-[#478653]">
             <div class="px-4 sm:px-6 py-3.5 bg-gradient-to-r from-[#243D29] to-[#478653] text-white flex justify-between items-center gap-4 shrink-0">
                 <div class="min-w-0">
-                    <div class="flex items-center gap-2 text-xs text-[#F4BD50] font-semibold mb-0.5">
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-[#F4BD50] font-semibold mb-0.5">
                         <span id="preview-badge-grade">Khối 8</span>
                         <span>•</span>
                         <span id="preview-badge-class">Lớp 8.1</span>
@@ -487,7 +877,7 @@
     </div>
 
     <!-- MODAL 2: ĐĂNG NHẬP GIÁO VIÊN -->
-    <div id="login-modal" class="fixed inset-0 z-50 hidden bg-[#243D29]/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="login-modal" class="motion-dialog fixed inset-0 z-50 hidden bg-[#243D29]/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-[#478653]/30 overflow-hidden">
             <div class="px-6 py-5 bg-gradient-to-r from-[#243D29] to-[#478653] text-white flex justify-between items-center">
                 <div>
@@ -536,7 +926,7 @@
     </div>
 
     <!-- MODAL 3: XÁC NHẬN XÓA TÀI LIỆU -->
-    <div id="delete-confirm-modal" class="fixed inset-0 z-50 hidden bg-[#243D29]/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="delete-confirm-modal" class="motion-dialog fixed inset-0 z-50 hidden bg-[#243D29]/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-red-200 p-6 space-y-4">
             <div class="w-12 h-12 rounded-full bg-red-100 text-red-700 flex items-center justify-center mx-auto">
                 <i data-lucide="trash-2" class="w-6 h-6"></i>
@@ -557,7 +947,7 @@
     </div>
 
     <!-- MODAL 4: QUẢN LÝ KHỐI & LỚP HỌC + MẬT KHẨU LỚP (DÀNH CHO GIÁO VIÊN) -->
-    <div id="class-manager-modal" class="fixed inset-0 z-50 hidden bg-[#243D29]/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="class-manager-modal" class="motion-dialog fixed inset-0 z-50 hidden bg-[#243D29]/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-[#478653] overflow-hidden flex flex-col max-h-[90vh]">
             <div class="px-6 py-4 bg-gradient-to-r from-[#243D29] to-[#478653] text-white flex justify-between items-center shrink-0">
                 <div class="flex items-center gap-2.5">
@@ -676,7 +1066,7 @@
     </div>
 
     <!-- MODAL 5: QUẢN LÝ BẢNG THÔNG BÁO & LỊCH KIỂM TRA (DÀNH CHO GIÁO VIÊN) -->
-    <div id="announcement-modal" class="fixed inset-0 z-50 hidden bg-[#243D29]/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="announcement-modal" class="motion-dialog fixed inset-0 z-50 hidden bg-[#243D29]/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-[#478653]/40 overflow-hidden flex flex-col max-h-[90vh]">
             <div class="px-6 py-4 bg-gradient-to-r from-[#243D29] to-[#478653] text-white flex justify-between items-center shrink-0">
                 <div class="flex items-center gap-2.5">
@@ -736,10 +1126,16 @@
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                            <input type="checkbox" id="ann-active-input" checked class="w-4 h-4 rounded accent-[#478653]">
-                            <span class="text-xs sm:text-sm font-semibold text-[#243D29]">Hiển thị ngay trên trang chủ</span>
-                        </label>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" id="ann-active-input" checked class="w-4 h-4 rounded accent-[#478653]">
+                                <span class="text-xs sm:text-sm font-semibold text-[#243D29]">Hiển thị cho học sinh</span>
+                            </label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" id="ann-pinned-input" class="w-4 h-4 rounded accent-[#478653]">
+                                <span class="text-xs sm:text-sm font-semibold text-[#243D29]">Ghim lên trang chủ</span>
+                            </label>
+                        </div>
 
                         <button type="submit" id="btn-submit-ann" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#478653] hover:bg-[#386b42] text-white text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
                             <i data-lucide="send" class="w-3.5 h-3.5"></i>
@@ -767,7 +1163,7 @@
     </div>
 
     <!-- MODAL 6: HỘP THÔNG BÁO DÀNH CHO HỌC SINH -->
-    <div id="student-announcements-modal" class="fixed inset-0 z-50 hidden bg-[#243D29]/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="student-announcements-modal" class="motion-dialog fixed inset-0 z-50 hidden bg-[#243D29]/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-[#478653]/40 overflow-hidden flex flex-col max-h-[88vh]">
             <div class="px-6 py-4 bg-gradient-to-r from-[#243D29] to-[#478653] text-white flex justify-between items-center shrink-0">
                 <div class="flex items-center gap-3">
@@ -874,6 +1270,11 @@
         let selectedCategory = "ALL";
         let selectedClass = "ALL";
         let pendingDeleteDocId = null;
+        const SHARED_DOCUMENT_PARAM = 'tai-lieu';
+        let pendingSharedDocumentId = new URLSearchParams(window.location.search).get(SHARED_DOCUMENT_PARAM);
+        let schoolConfigIsCurrent = false;
+        let documentsAreCurrent = false;
+        let sharedLinkUnavailable = false;
 
         // Cấu hình Firebase chính thức của Thầy Phúc Khải (math-web-e0790)
         const USER_FIREBASE_CONFIG = {
@@ -949,6 +1350,7 @@
         }
 
         function loadFromLocalFallback() {
+            sharedLinkUnavailable = true;
             const keys = getStorageKeys();
             try {
                 const savedGrades = localStorage.getItem(keys.grades);
@@ -972,11 +1374,12 @@
             renderAnnouncementBanner();
             updateCleanSampleButtonVisibility();
             applyFilters();
+            openSharedDocumentWhenReady();
         }
 
         function subscribeFirestoreData() {
             const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'school_config');
-            onSnapshot(settingsRef, (snap) => {
+            onSnapshot(settingsRef, { includeMetadataChanges: true }, (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
                     if (data.gradeClassesMap && Object.keys(data.gradeClassesMap).length > 0) {
@@ -984,10 +1387,17 @@
                     }
                     classPasswordsMap = data.classPasswordsMap || {};
                 }
+                schoolConfigIsCurrent = !snap.metadata.fromCache && !snap.metadata.hasPendingWrites;
                 saveToLocalStorage();
                 syncAllGradeClassUI();
                 applyFilters();
-            }, (err) => console.warn("Lỗi tải cấu hình lớp:", err));
+                openSharedDocumentWhenReady();
+            }, (err) => {
+                console.warn("Lỗi tải cấu hình lớp:", err);
+                sharedLinkUnavailable = true;
+                applyFilters();
+                openSharedDocumentWhenReady();
+            });
 
             const annRef = collection(db, 'artifacts', appId, 'public', 'data', 'announcements');
             onSnapshot(annRef, (snapshot) => {
@@ -998,18 +1408,18 @@
                 list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 announcementsList = list;
                 saveToLocalStorage();
-                renderAnnouncementBanner();
-                renderAnnouncementsManageList();
+                refreshAnnouncementViews();
             }, (err) => console.warn("Lỗi tải thông báo:", err));
 
             const docsRef = collection(db, 'artifacts', appId, 'public', 'data', 'documents');
-            onSnapshot(docsRef, (snapshot) => {
+            onSnapshot(docsRef, { includeMetadataChanges: true }, (snapshot) => {
                 const list = [];
                 snapshot.forEach((docSnap) => {
                     list.push({ id: docSnap.id, ...docSnap.data() });
                 });
                 list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 allDocuments = list;
+                documentsAreCurrent = !snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites;
                 saveToLocalStorage();
 
                 const loader = document.getElementById('loading-state');
@@ -1017,6 +1427,7 @@
 
                 updateCleanSampleButtonVisibility();
                 applyFilters();
+                openSharedDocumentWhenReady();
             }, (err) => {
                 console.warn("Lỗi tải tài liệu:", err);
                 const loader = document.getElementById('loading-state');
@@ -1055,6 +1466,22 @@
             renderGradeClassTree();
         }
 
+        function renderFilterPills(container, items, selectedValue, handler) {
+            const focusedValue = container.contains(document.activeElement) ? document.activeElement.dataset.filterValue : null;
+            container.innerHTML = items.map(({ value, label, icon }) => `
+                <button type="button" class="filter-pill" data-filter-value="${escapeHtml(value)}"
+                    aria-pressed="${value === selectedValue}" onclick="${handler}(this.dataset.filterValue)">
+                    ${icon ? `<i data-lucide="${icon}" aria-hidden="true"></i>` : ''}
+                    <span>${escapeHtml(label)}</span>
+                </button>
+            `).join('');
+
+            if (focusedValue) {
+                const restoredButton = Array.from(container.children).find(button => button.dataset.filterValue === focusedValue);
+                restoredButton?.focus({ preventScroll: true });
+            }
+        }
+
         function refreshFilterOptions() {
             const gradeTabsContainer = document.getElementById('grade-filter-tabs');
             if (!gradeTabsContainer) return;
@@ -1065,35 +1492,10 @@
                 selectedClass = "ALL";
             }
 
-            let html = `
-                <button type="button" onclick="setGradeFilter('ALL')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
-                    selectedGrade === 'ALL'
-                        ? 'bg-[#478653] text-white shadow-sm'
-                        : 'bg-[#F4F8EF] hover:bg-[#A3CF78]/35 text-[#243D29] border border-[#478653]/20'
-                }">
-                    Tất cả các khối
-                </button>
-            `;
-
-            grades.forEach(grade => {
-                const active = selectedGrade === grade;
-                html += `
-                    <button type="button" onclick="setGradeFilter('${escapeHtml(grade)}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
-                        active
-                            ? 'bg-[#478653] text-white shadow-sm'
-                            : 'bg-[#F4F8EF] hover:bg-[#A3CF78]/35 text-[#243D29] border border-[#478653]/20'
-                    }">
-                        ${escapeHtml(grade)}
-                    </button>
-                `;
-            });
-
-            gradeTabsContainer.innerHTML = html;
-
-            const currentGradeLabel = document.getElementById('current-grade-label');
-            if (currentGradeLabel) {
-                currentGradeLabel.textContent = selectedGrade === 'ALL' ? '(Tất cả các khối)' : `(${selectedGrade})`;
-            }
+            renderFilterPills(gradeTabsContainer, [
+                { value: 'ALL', label: 'Tất cả khối' },
+                ...grades.map(grade => ({ value: grade, label: grade }))
+            ], selectedGrade, 'setGradeFilter');
 
             refreshClassFilterPills();
         }
@@ -1102,46 +1504,25 @@
             const container = document.getElementById('class-filter-pills');
             if (!container) return;
 
-            let classes = [];
-            if (selectedGrade === "ALL") {
-                const set = new Set();
-                Object.values(gradeClassesMap).forEach(arr => arr.forEach(c => set.add(c)));
-                classes = Array.from(set).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
-            } else {
-                classes = [...(gradeClassesMap[selectedGrade] || [])].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
-            }
+            let classes = selectedGrade === "ALL"
+                ? [...new Set(Object.values(gradeClassesMap).flat())]
+                : [...(gradeClassesMap[selectedGrade] || [])];
+            classes.sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
 
             if (selectedClass !== "ALL" && !classes.includes(selectedClass)) {
                 selectedClass = "ALL";
             }
 
-            let html = `
-                <button type="button" onclick="setClassFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    selectedClass === 'ALL'
-                        ? 'bg-[#243D29] text-white shadow-2xs'
-                        : 'bg-[#F4F8EF] hover:bg-[#A3CF78]/30 text-[#243D29] border border-[#478653]/20'
-                }">
-                    Tất cả các lớp
-                </button>
-            `;
-
-            classes.forEach(cls => {
-                const isLocked = Boolean(classPasswordsMap[cls]) && !unlockedClassesSet.has(cls) && !isTeacherLoggedIn;
-                const hasPwd = Boolean(classPasswordsMap[cls]);
-                const active = selectedClass === cls;
-                const lockIcon = hasPwd ? (isLocked ? '🔒 ' : '🔓 ') : '';
-                html += `
-                    <button type="button" onclick="setClassFilter('${escapeHtml(cls)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                        active
-                            ? 'bg-[#478653] text-white shadow-2xs'
-                            : 'bg-[#F4F8EF] hover:bg-[#A3CF78]/30 text-[#243D29] border border-[#478653]/20'
-                    }">
-                        ${lockIcon}${escapeHtml(cls)}
-                    </button>
-                `;
-            });
-
-            container.innerHTML = html;
+            renderFilterPills(container, [
+                { value: 'ALL', label: 'Tất cả lớp' },
+                ...classes.map(className => ({
+                    value: className,
+                    label: className,
+                    icon: classPasswordsMap[className]
+                        ? (unlockedClassesSet.has(className) || isTeacherLoggedIn ? 'lock-open' : 'lock-keyhole')
+                        : null
+                }))
+            ], selectedClass, 'setClassFilter');
         }
 
         window.setGradeFilter = function(grade) {
@@ -1171,22 +1552,9 @@
 
         function updateFolderCardsHighlight() {
             document.querySelectorAll('.folder-card').forEach(card => {
-                const folderName = card.getAttribute('data-folder');
-                const isSelected = selectedCategory === folderName;
-                if (folderName === 'Sách giáo khoa') {
-                    if (isSelected) {
-                        card.classList.add('ring-2', 'ring-[#F5B062]', 'bg-[#F5B062]/20', 'shadow-md');
-                    } else {
-                        card.classList.remove('ring-2', 'ring-[#F5B062]', 'bg-[#F5B062]/20', 'shadow-md');
-                    }
-                } else {
-                    if (isSelected) {
-                        card.classList.add('ring-2', 'ring-[#478653]', 'bg-white', 'shadow-md');
-                    } else {
-                        card.classList.remove('ring-2', 'ring-[#478653]', 'bg-white', 'shadow-md');
-                    }
-                }
+                card.setAttribute('aria-pressed', String(selectedCategory === card.dataset.folder));
             });
+            document.getElementById('btn-show-all-folders').classList.toggle('hidden', selectedCategory === 'ALL');
         }
 
         window.resetAllFilters = function() {
@@ -1555,6 +1923,7 @@
             document.getElementById('ann-class-select').value = 'ALL';
             document.getElementById('ann-type-input').value = 'urgent';
             document.getElementById('ann-active-input').checked = true;
+            document.getElementById('ann-pinned-input').checked = false;
             document.getElementById('ann-form-title').innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4 text-[#478653]"></i><span>Tạo thông báo mới</span>`;
             document.getElementById('btn-submit-ann-text').textContent = 'Đăng thông báo';
             document.getElementById('btn-cancel-edit-ann').classList.add('hidden');
@@ -1569,6 +1938,7 @@
             const className = document.getElementById('ann-class-select').value;
             const type = document.getElementById('ann-type-input').value;
             const active = document.getElementById('ann-active-input').checked;
+            const pinned = document.getElementById('ann-pinned-input').checked;
 
             if (!content) return;
 
@@ -1578,6 +1948,7 @@
                 className,
                 type,
                 active,
+                pinned,
                 updatedAt: Date.now()
             };
 
@@ -1603,8 +1974,7 @@
                     announcementsList.unshift({ id: 'ann_' + Date.now(), createdAt: Date.now(), ...payload });
                 }
                 saveToLocalStorage();
-                renderAnnouncementBanner();
-                renderAnnouncementsManageList();
+                refreshAnnouncementViews();
                 showToast("Đã lưu thông báo!", "success");
             }
 
@@ -1622,6 +1992,7 @@
             document.getElementById('ann-class-select').value = item.className || 'ALL';
             document.getElementById('ann-type-input').value = item.type || 'urgent';
             document.getElementById('ann-active-input').checked = item.active !== false;
+            document.getElementById('ann-pinned-input').checked = item.pinned === true;
 
             document.getElementById('ann-form-title').innerHTML = `<i data-lucide="pencil" class="w-4 h-4 text-[#478653]"></i><span>Chỉnh sửa thông báo</span>`;
             document.getElementById('btn-submit-ann-text').textContent = 'Cập nhật';
@@ -1640,11 +2011,18 @@
             } else {
                 announcementsList = announcementsList.filter(a => a.id !== id);
                 saveToLocalStorage();
-                renderAnnouncementBanner();
-                renderAnnouncementsManageList();
+                refreshAnnouncementViews();
                 showToast("Đã xóa thông báo.", "info");
             }
         };
+
+        function refreshAnnouncementViews() {
+            renderAnnouncementBanner();
+            renderAnnouncementsManageList();
+            if (!document.getElementById('student-announcements-modal').classList.contains('hidden')) {
+                renderStudentAnnouncementsModal();
+            }
+        }
 
         function renderAnnouncementsManageList() {
             const container = document.getElementById('announcements-manage-list');
@@ -1666,8 +2044,9 @@
                             <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
                                 <span class="px-2 py-0.5 rounded bg-[#478653]/15 text-[#243D29]">${escapeHtml(targetText)}</span>
                                 <span class="px-2 py-0.5 rounded ${ann.active !== false ? 'bg-[#A3CF78]/50 text-[#243D29]' : 'bg-slate-200 text-slate-600'}">
-                                    ${ann.active !== false ? 'Đang hiển thị' : 'Đang ẩn'}
+                                    ${ann.active !== false ? 'Học sinh xem được' : 'Đang ẩn'}
                                 </span>
+                                ${ann.pinned === true ? `<span class="px-2 py-0.5 rounded bg-[#F4BD50]/35 text-[#243D29]">Đã ghim</span>` : ''}
                                 <span class="text-[#243D29]/55 font-normal">${formatDateVN(ann.createdAt)}</span>
                             </div>
                             <p class="text-xs sm:text-sm text-[#243D29] font-medium break-words">${escapeHtml(ann.content)}</p>
@@ -1708,6 +2087,7 @@
             if (!wrapper || !container) return;
 
             const visibleBannerList = activeList.filter(ann => {
+                if (ann.pinned !== true) return false;
                 if (dismissedAnnouncementIds.has(ann.id)) return false;
                 if (selectedGrade !== "ALL" && ann.grade !== "ALL" && ann.grade !== selectedGrade) return false;
                 if (selectedClass !== "ALL" && ann.className !== "ALL" && ann.className !== selectedClass) return false;
@@ -1721,7 +2101,7 @@
             }
 
             wrapper.classList.remove('hidden');
-            container.innerHTML = visibleBannerList.slice(0, 3).map(ann => {
+            container.innerHTML = visibleBannerList.map(ann => {
                 const styleMap = {
                     urgent: 'bg-[#F4BD50]/25 border-[#F4BD50] text-[#243D29]',
                     warning: 'bg-[#A3CF78]/30 border-[#7fb34d] text-[#243D29]',
@@ -1731,13 +2111,13 @@
                 const scopeBadge = `${ann.grade === 'ALL' ? 'Toàn trường' : ann.grade}${ann.className !== 'ALL' ? ' - ' + ann.className : ''}`;
 
                 return `
-                    <div class="rounded-2xl border-2 px-4 py-3 flex items-center justify-between gap-3 shadow-2xs ${style}">
+                    <div class="announcement-banner rounded-xl border px-3.5 py-2.5 flex items-center justify-between gap-3 ${style}">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-8 h-8 rounded-xl bg-[#478653] text-white flex items-center justify-center shrink-0">
-                                <i data-lucide="megaphone" class="w-4 h-4"></i>
+                                <i data-lucide="pin" class="w-4 h-4" aria-hidden="true"></i>
                             </div>
                             <div class="min-w-0">
-                                <div class="flex items-center gap-2 text-[11px] font-bold text-[#478653] uppercase tracking-wider">
+                                <div class="announcement-meta flex items-center gap-x-2 gap-y-0.5 text-[11px] font-bold text-[#386b42] uppercase tracking-wider">
                                     <span>${escapeHtml(scopeBadge)}</span>
                                     <span>•</span>
                                     <span>${formatDateVN(ann.createdAt)}</span>
@@ -1868,8 +2248,9 @@
             if (!form) return;
 
             const isHidden = form.classList.toggle('hidden');
-            if (text) text.textContent = isHidden ? 'Mở rộng' : 'Thu gọn';
-            if (icon) icon.setAttribute('data-lucide', isHidden ? 'chevron-down' : 'chevron-up');
+            if (text) text.textContent = isHidden ? 'Đăng tài liệu' : 'Thu gọn biểu mẫu';
+            document.getElementById('btn-toggle-document-form').setAttribute('aria-expanded', String(!isHidden));
+            if (icon) icon.setAttribute('data-lucide', isHidden ? 'plus' : 'chevron-up');
             lucide.createIcons();
         };
 
@@ -1944,7 +2325,7 @@
             document.getElementById('btn-submit-text').textContent = 'Lưu thay đổi';
             document.getElementById('btn-cancel-edit').classList.remove('hidden');
 
-            document.getElementById('teacher-dashboard').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('teacher-dashboard').scrollIntoView({ behavior: preferredScrollBehavior() });
         };
 
         window.resetForm = function() {
@@ -1952,7 +2333,7 @@
             document.getElementById('input-title').value = '';
             document.getElementById('input-url').value = '';
             document.getElementById('input-note').value = '';
-            document.getElementById('form-panel-title').textContent = 'Bảng điều khiển Giáo viên: Đăng tài liệu / Đề thi mới';
+            document.getElementById('form-panel-title').textContent = 'Quản lý học liệu';
             document.getElementById('btn-submit-text').textContent = 'Đăng tài liệu';
             document.getElementById('btn-cancel-edit').classList.add('hidden');
         };
@@ -1990,11 +2371,24 @@
             }
         };
 
+        function normalizeSearchText(text) {
+            return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+        }
+
+        window.showSearchResults = function(e) {
+            e.preventDefault();
+            document.getElementById('list-heading-text').focus({ preventScroll: true });
+            document.getElementById('document-results').scrollIntoView({ behavior: preferredScrollBehavior() });
+        };
+
         window.applyFilters = function() {
-            const searchQuery = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const searchQuery = normalizeSearchText(document.getElementById('search-input')?.value || '').trim();
+            const searchTerms = searchQuery ? searchQuery.split(/\s+/) : [];
             const grid = document.getElementById('documents-grid');
+            const loadingState = document.getElementById('loading-state');
             const emptyState = document.getElementById('empty-state');
             const lockedState = document.getElementById('locked-class-state');
+            const resultsCount = document.getElementById('results-count');
             const countBadge = document.getElementById('doc-count-badge');
             const headingText = document.getElementById('list-heading-text');
 
@@ -2024,13 +2418,14 @@
                     document.getElementById('locked-class-name').textContent = selectedClass;
                     lockedState.classList.remove('hidden');
                 }
-                if (countBadge) countBadge.textContent = '🔒';
+                resultsCount.classList.add('hidden');
                 if (headingText) headingText.textContent = `Tài liệu ${selectedClass} (Đang khóa)`;
                 lucide.createIcons();
                 return;
             } else if (lockedState) {
                 lockedState.classList.add('hidden');
             }
+            resultsCount.classList.toggle('hidden', !loadingState.classList.contains('hidden'));
 
             // Lọc danh sách tài liệu hiển thị
             const filtered = allDocuments.filter(d => {
@@ -2046,9 +2441,11 @@
                     }
                 }
 
-                if (searchQuery) {
-                    const haystack = `${d.title || ''} ${d.note || ''} ${d.grade || ''} ${d.className || ''}`.toLowerCase();
-                    if (!haystack.includes(searchQuery)) return false;
+                if (searchTerms.length > 0) {
+                    const searchableText = normalizeSearchText(
+                        [d.title, d.note, d.grade, d.className, d.category].join(' ')
+                    );
+                    if (!searchTerms.every(term => searchableText.includes(term))) return false;
                 }
                 return true;
             });
@@ -2066,7 +2463,7 @@
 
             if (filtered.length === 0) {
                 grid.innerHTML = '';
-                if (emptyState) emptyState.classList.remove('hidden');
+                if (emptyState) emptyState.classList.toggle('hidden', !loadingState.classList.contains('hidden'));
                 lucide.createIcons();
                 return;
             }
@@ -2080,52 +2477,42 @@
                         ? 'bg-[#F4BD50]/45 text-[#243D29]'
                         : d.category === 'Sách giáo khoa'
                             ? 'bg-[#F5B062]/45 text-[#243D29]'
-                            : 'bg-[#478653]/15 text-[#478653]';
+                            : 'bg-[#478653]/15 text-[#386b42]';
 
                 return `
-                    <article class="bg-white rounded-2xl border border-[#478653]/20 hover:border-[#478653] p-5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4">
-                        <div class="space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-1.5">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#243D29] text-white">${escapeHtml(d.grade || '')}</span>
-                                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#F4F8EF] text-[#243D29] border border-[#478653]/25">${escapeHtml(d.className || '')}</span>
-                                </div>
-                                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${catStyle}">${escapeHtml(d.category || '')}</span>
-                            </div>
-
-                            <h3 class="font-bold text-[#243D29] text-base leading-snug line-clamp-2">${escapeHtml(d.title || '')}</h3>
-
-                            ${d.note ? `<p class="text-xs text-[#243D29]/70 line-clamp-2 leading-relaxed">${escapeHtml(d.note)}</p>` : ''}
+                    <article class="document-card">
+                        <span class="document-category ${catStyle}">
+                            <i data-lucide="file-text" aria-hidden="true"></i>
+                            ${escapeHtml(d.category || 'Tài liệu')}
+                        </span>
+                        <h3 class="line-clamp-2">${escapeHtml(d.title || '')}</h3>
+                        ${d.note ? `<p class="line-clamp-2">${escapeHtml(d.note)}</p>` : ''}
+                        <div class="document-meta">
+                            ${d.grade ? `<span>${escapeHtml(d.grade)}</span>` : ''}
+                            ${d.className && d.className !== ALL_CLASSES_LABEL ? `<span>${escapeHtml(d.className)}</span>` : ''}
+                            <span>${formatDateVN(d.createdAt)}</span>
                         </div>
 
-                        <div class="pt-3 border-t border-[#478653]/10 space-y-3">
-                            <div class="flex items-center justify-between text-[11px] text-[#243D29]/60">
-                                <span class="flex items-center gap-1">
-                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#478653]"></i>
-                                    <span>${formatDateVN(d.createdAt)}</span>
-                                </span>
-                                ${isTeacherLoggedIn ? `
-                                    <div class="flex items-center gap-1">
-                                        <button type="button" onclick="editDocument('${escapeHtml(d.id)}')" class="px-2 py-1 rounded-lg bg-[#F4F8EF] hover:bg-[#A3CF78]/40 text-[#478653] font-bold transition cursor-pointer">
-                                            Sửa
-                                        </button>
-                                        <button type="button" onclick="promptDeleteDocument('${escapeHtml(d.id)}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold transition cursor-pointer">
-                                            Xóa
-                                        </button>
-                                    </div>
-                                ` : ''}
-                            </div>
-
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="openPreviewModal('${escapeHtml(d.id)}')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#478653] hover:bg-[#386b42] text-white text-xs sm:text-sm font-bold transition shadow-2xs cursor-pointer">
-                                    <i data-lucide="eye" class="w-4 h-4"></i>
-                                    <span>Xem trực tiếp</span>
+                        <div class="document-actions">
+                            <button type="button" data-document-id="${escapeHtml(d.id)}" onclick="openPreviewModal(this.dataset.documentId)" class="site-button button-primary document-view">
+                                <i data-lucide="eye" aria-hidden="true"></i>
+                                <span>Xem trực tiếp</span>
+                            </button>
+                            <a href="${escapeHtml(d.url || '#')}" target="_blank" rel="noopener noreferrer" class="site-button icon-button" aria-label="Mở liên kết gốc / Tải về" title="Mở liên kết gốc / Tải về">
+                                <i data-lucide="external-link" aria-hidden="true"></i>
+                            </a>
+                            ${isShareableDocument(d) ? `
+                                <button type="button" data-document-id="${escapeHtml(d.id)}" onclick="copyDocumentLink(this.dataset.documentId)" class="site-button icon-button" aria-label="Sao chép link" title="Sao chép link">
+                                    <i data-lucide="link-2" aria-hidden="true"></i>
                                 </button>
-                                <a href="${escapeHtml(d.url || '#')}" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-xl bg-[#F4F8EF] hover:bg-[#F4BD50]/40 text-[#243D29] border border-[#478653]/25 transition" title="Mở liên kết gốc / Tải về">
-                                    <i data-lucide="external-link" class="w-4 h-4"></i>
-                                </a>
-                            </div>
+                            ` : ''}
                         </div>
+                        ${isTeacherLoggedIn ? `
+                            <div class="document-admin">
+                                <button type="button" data-document-id="${escapeHtml(d.id)}" onclick="editDocument(this.dataset.documentId)" class="text-button">Sửa</button>
+                                <button type="button" data-document-id="${escapeHtml(d.id)}" onclick="promptDeleteDocument(this.dataset.documentId)" class="text-button text-red-700">Xóa</button>
+                            </div>
+                        ` : ''}
                     </article>
                 `;
             }).join('');
@@ -2136,6 +2523,47 @@
         // ==========================================
         // 6. TRÌNH XEM TÀI LIỆU TRỰC TIẾP (PREVIEW)
         // ==========================================
+        function isShareableDocument(docItem) {
+            if (!docItem || sharedLinkUnavailable || !schoolConfigIsCurrent || !documentsAreCurrent) return false;
+            const { grade, className } = docItem;
+            return className === ALL_CLASSES_LABEL ||
+                (gradeClassesMap[grade]?.includes(className) === true && !classPasswordsMap[className]);
+        }
+
+        window.copyDocumentLink = async function(id) {
+            const docItem = allDocuments.find(d => d.id === id);
+            if (!isShareableDocument(docItem)) {
+                showToast("Tài liệu này hiện không thể chia sẻ.", "error");
+                return;
+            }
+
+            const link = new URL(window.location.href);
+            link.search = '';
+            link.hash = '';
+            link.searchParams.set(SHARED_DOCUMENT_PARAM, id);
+
+            try {
+                await navigator.clipboard.writeText(link.href);
+                showToast("Đã sao chép liên kết tài liệu!", "success");
+            } catch {
+                window.prompt("Sao chép liên kết tài liệu:", link.href);
+            }
+        };
+
+        function openSharedDocumentWhenReady() {
+            if (!pendingSharedDocumentId || !document.getElementById('role-selection-screen').classList.contains('hidden')) return;
+            if (!sharedLinkUnavailable && (!schoolConfigIsCurrent || !documentsAreCurrent)) return;
+
+            const id = pendingSharedDocumentId;
+            pendingSharedDocumentId = null;
+            const docItem = allDocuments.find(d => d.id === id);
+            if (isShareableDocument(docItem)) {
+                openPreviewModal(id);
+            } else {
+                showToast("Tài liệu không còn công khai hoặc hiện không tải được.", "info");
+            }
+        }
+
         function convertToEmbedUrl(rawUrl) {
             if (!rawUrl) return '';
             try {
@@ -2200,13 +2628,14 @@
             const screen = document.getElementById('role-selection-screen');
             if (screen) {
                 screen.classList.add('hidden');
+                openSharedDocumentWhenReady();
             }
         };
 
         window.selectUserRole = function(role) {
             if (role === 'student') {
                 closeRoleSelectionScreen();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                window.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
             } else if (role === 'teacher') {
                 if (isTeacherLoggedIn) {
                     closeRoleSelectionScreen();
@@ -2309,6 +2738,10 @@
         // ==========================================
         // 9. TIỆN ÍCH CHUNG (ESCAPE HTML, FORMAT NGÀY, TOAST)
         // ==========================================
+        function preferredScrollBehavior() {
+            return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        }
+
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
             return String(str)
