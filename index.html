@@ -1663,6 +1663,75 @@
         </div>
     </div>
 
+    <!-- MODAL 9: LÀM BÀI KIỂM TRA TRỰC TUYẾN (DÀNH CHO HỌC SINH) -->
+    <div id="exam-take-modal" class="motion-dialog fixed inset-0 z-50 hidden overflow-hidden bg-[#243D29]/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white w-full max-w-4xl h-[93vh] max-h-[93vh] rounded-2xl shadow-2xl border border-[#478653] overflow-hidden flex flex-col">
+            <div class="px-4 sm:px-6 py-3.5 bg-gradient-to-r from-[#243D29] to-[#478653] text-white flex justify-between items-center gap-3 shrink-0">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-[#F4BD50] font-semibold">
+                        <span id="take-exam-grade">Khối</span>
+                        <span>•</span>
+                        <span id="take-exam-class">Lớp</span>
+                        <span>•</span>
+                        <span id="take-exam-mode-badge">Chính thức</span>
+                        <span>•</span>
+                        <span id="take-exam-total-q">0 câu</span>
+                        <span>•</span>
+                        <span id="take-exam-max-pts">Tổng 10 điểm</span>
+                    </div>
+                    <h3 id="take-exam-title" class="text-sm sm:text-base font-bold truncate">Bài kiểm tra</h3>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <div id="exam-countdown-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#243D29]/80 border border-[#F4BD50]/70 text-[#F4BD50] font-mono text-xs sm:text-sm font-bold tabular-nums">
+                        <i data-lucide="timer" class="w-4 h-4"></i>
+                        <span id="exam-countdown-text">--:--</span>
+                    </div>
+                    <button type="button" onclick="closeExamTakeModal()" class="p-1.5 rounded-lg bg-white/15 hover:bg-red-600 text-white transition cursor-pointer" title="Thoát bài kiểm tra">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="exam-question-nav-bar" class="px-4 sm:px-6 py-2.5 bg-[#F4F8EF] border-b border-[#478653]/20 space-y-2 shrink-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div class="flex flex-wrap items-center gap-3 text-[#243D29]/80 font-medium">
+                        <span class="font-bold text-[#243D29]">Điều hướng câu hỏi:</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#A3CF78]/70 border border-[#478653]"></span> Đã làm</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#F4BD50]/60 border border-amber-600"></span> Chưa chắc chắn</span>
+                    </div>
+                    <span id="exam-draft-status-text" class="text-[#386b42] font-semibold">Tự động lưu nháp trên máy</span>
+                </div>
+                <div id="exam-question-nav-chips" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-[#F4F8EF]/55" id="exam-take-body">
+                <div class="bg-white rounded-2xl border border-[#478653]/30 p-4 sm:p-5 space-y-2 shadow-2xs">
+                    <label for="student-exam-name-input" class="block text-xs font-bold text-[#243D29] uppercase tracking-wider">Họ và tên học sinh <span class="text-red-600">*</span></label>
+                    <input type="text" id="student-exam-name-input" required oninput="saveStudentExamDraft()" placeholder="Nhập đầy đủ Họ và Tên của em để thầy thống kê..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#478653]/35 focus:border-[#478653] focus:ring-2 focus:ring-[#A3CF78]/40 outline-none text-sm font-medium">
+                    <p id="take-exam-note-box" class="text-xs text-[#243D29]/75 pt-1"></p>
+                </div>
+
+                <div id="exam-result-summary" class="hidden bg-white rounded-2xl border-2 border-[#478653] p-5 space-y-2 shadow-sm">
+                </div>
+
+                <div id="exam-take-questions-container" class="space-y-4"></div>
+            </div>
+
+            <div class="px-4 sm:px-6 py-3.5 bg-white border-t border-[#478653]/20 flex items-center justify-between gap-3 shrink-0">
+                <span id="exam-take-footer-hint" class="text-xs text-[#243D29]/70">Đáp án được tự động lưu nháp; kiểm tra kỹ tên và các câu trước khi nộp.</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeExamTakeModal()" class="px-4 py-2 rounded-xl bg-[#F4F8EF] hover:bg-slate-200 text-[#243D29] text-xs sm:text-sm font-semibold transition cursor-pointer">
+                        Đóng
+                    </button>
+                    <button type="button" id="btn-submit-student-exam" onclick="handleSubmitStudentExam()" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#478653] hover:bg-[#386b42] text-white text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Nộp bài kiểm tra</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL 10: THỐNG KÊ HỌC SINH ĐÃ LÀM BÀI, XEM CHI TIẾT & XUẤT BẢNG ĐIỂM CSV -->
     <div id="exam-submissions-modal" class="motion-dialog fixed inset-0 z-50 hidden bg-[#243D29]/65 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-[#478653]/40 overflow-hidden flex flex-col max-h-[90vh]">
@@ -2856,18 +2925,394 @@
             return `<div class="my-2 p-2.5 bg-[#F4F8EF] rounded-xl border border-[#478653]/20 text-xs font-mono whitespace-pre-line">${escapeHtml(trimmed)}</div>`;
         }
 
+        function sanitizeTikzSourceForBrowser(rawTikz) {
+            let code = String(rawTikz || '').trim();
+            if (!code) return '';
+            if (!code.includes('\\begin{tikzpicture}')) {
+                code = `\\begin{tikzpicture}\n${code}\n\\end{tikzpicture}`;
+            }
+            // Tính sẵn các phép nhân dạng a*b trong tọa độ (vd: 80*0.028 -> 2.24)
+            code = code.replace(/(\d+(?:\.\d+)?)\s*\*\s*(\d+(?:\.\d+)?)/g, (_, a, b) => {
+                const prod = Math.round(parseFloat(a) * parseFloat(b) * 100000) / 100000;
+                return String(prod);
+            });
+            return code;
+        }
+
+        // Chuyển đổi ký tự tiếng Việt sang dạng thuần ASCII/TeX để tránh lỗi WebWorker/TeX của TikZJax khi gặp UTF-8
+        function stripVietnameseForTexWorker(str) {
+            return String(str || '')
+                .normalize('NFD')
+                .replace(/\p{M}/gu, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'D');
+        }
+
+        // Bộ dựng hình SVG trực tiếp từ mã TikZ (hỗ trợ đầy đủ tiếng Việt UTF-8, \foreach, \coordinate, \draw, \fill, \node, lưới, trục tọa độ, mũi tên, đường tròn, cung tròn, hình chữ nhật...)
+        function renderTikzToFallbackSvg(rawTikz) {
+            try {
+                let code = sanitizeTikzSourceForBrowser(rawTikz);
+                if (!code) return null;
+
+                // Loại bỏ comment % (không phải \%)
+                code = code.replace(/(^|[^\\])%.*$/gm, '$1');
+
+                // Lấy tùy chọn scale trên \begin{tikzpicture}[...]
+                let globalScale = 1;
+                const beginMatch = code.match(/\\begin\{tikzpicture\}(?:\[([^\]]*)\])?/);
+                if (beginMatch && beginMatch[1]) {
+                    const scMatch = beginMatch[1].match(/scale\s*=\s*([0-9.]+)/);
+                    if (scMatch) globalScale = parseFloat(scMatch[1]) || 1;
+                }
+
+                // Tách phần thân bên trong tikzpicture
+                let body = code
+                    .replace(/\\begin\{tikzpicture\}(?:\[[^\]]*\])?/, '')
+                    .replace(/\\end\{tikzpicture\}/, '')
+                    .trim();
+
+                // Khai triển các vòng lặp \foreach \var1/\var2 in {item1, item2} { ... }
+                function splitTopLevelCommas(str) {
+                    const out = [];
+                    let depth = 0, cur = '';
+                    for (let i = 0; i < str.length; i++) {
+                        const ch = str[i];
+                        if (ch === '{' || ch === '(') depth++;
+                        else if (ch === '}' || ch === ')') depth = Math.max(0, depth - 1);
+                        if (ch === ',' && depth === 0) {
+                            out.push(cur.trim());
+                            cur = '';
+                        } else {
+                            cur += ch;
+                        }
+                    }
+                    if (cur.trim()) out.push(cur.trim());
+                    return out;
+                }
+
+                function splitTopLevelSlashes(str) {
+                    const out = [];
+                    let depth = 0, cur = '';
+                    for (let i = 0; i < str.length; i++) {
+                        const ch = str[i];
+                        if (ch === '{' || ch === '(') depth++;
+                        else if (ch === '}' || ch === ')') depth = Math.max(0, depth - 1);
+                        if (ch === '/' && depth === 0) {
+                            out.push(cur.trim());
+                            cur = '';
+                        } else {
+                            cur += ch;
+                        }
+                    }
+                    out.push(cur.trim());
+                    return out.map(s => (s.startsWith('{') && s.endsWith('}')) ? s.slice(1, -1) : s);
+                }
+
+                function findMatchingBrace(str, openIdx) {
+                    let depth = 0;
+                    for (let i = openIdx; i < str.length; i++) {
+                        if (str[i] === '{') depth++;
+                        else if (str[i] === '}') {
+                            depth--;
+                            if (depth === 0) return i;
+                        }
+                    }
+                    return -1;
+                }
+
+                let safetyLoop = 0;
+                while (/\\foreach\b/.test(body) && safetyLoop++ < 25) {
+                    const m = body.match(/\\foreach\s+([^{]+?)\s+in\s*\{/);
+                    if (!m) break;
+                    const startIdx = m.index;
+                    const vars = m[1].split('/').map(v => v.trim()).filter(Boolean);
+                    const listOpen = startIdx + m[0].length - 1;
+                    const listClose = findMatchingBrace(body, listOpen);
+                    if (listClose === -1) break;
+                    const listContent = body.slice(listOpen + 1, listClose);
+
+                    let blockOpen = listClose + 1;
+                    while (blockOpen < body.length && /\s/.test(body[blockOpen])) blockOpen++;
+                    if (body[blockOpen] !== '{') break;
+                    const blockClose = findMatchingBrace(body, blockOpen);
+                    if (blockClose === -1) break;
+                    const loopBody = body.slice(blockOpen + 1, blockClose);
+
+                    const items = splitTopLevelCommas(listContent);
+                    let expanded = '';
+                    items.forEach(item => {
+                        const vals = splitTopLevelSlashes(item);
+                        let iterText = loopBody;
+                        vars.forEach((vName, vIdx) => {
+                            const escapedVar = vName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                            const re = new RegExp(escapedVar + '(?![a-zA-Z])', 'g');
+                            iterText = iterText.replace(re, vals[vIdx] !== undefined ? vals[vIdx] : '');
+                        });
+                        expanded += '\n' + iterText;
+                    });
+
+                    body = body.slice(0, startIdx) + expanded + body.slice(blockClose + 1);
+                }
+
+                // Tách các lệnh kết thúc bằng dấu ;
+                const statements = [];
+                let braceDepth = 0, curStmt = '';
+                for (let i = 0; i < body.length; i++) {
+                    const ch = body[i];
+                    if (ch === '{') braceDepth++;
+                    else if (ch === '}') braceDepth = Math.max(0, braceDepth - 1);
+                    if (ch === ';' && braceDepth === 0) {
+                        if (curStmt.trim()) statements.push(curStmt.trim());
+                        curStmt = '';
+                    } else {
+                        curStmt += ch;
+                    }
+                }
+
+                const coords = {};
+                const svgElements = [];
+                let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                const UNIT = 44 * globalScale; // px per TikZ unit
+
+                function trackPoint(tx, ty, padX = 0.35, padY = 0.35) {
+                    if (Number.isNaN(tx) || Number.isNaN(ty)) return;
+                    minX = Math.min(minX, tx - padX);
+                    maxX = Math.max(maxX, tx + padX);
+                    minY = Math.min(minY, ty - padY);
+                    maxY = Math.max(maxY, ty + padY);
+                }
+
+                function evalMathExpr(expr) {
+                    const cleaned = String(expr || '').trim().replace(/[^0-9.+\-*/()\s]/g, '');
+                    if (!cleaned) return NaN;
+                    try {
+                        const val = Function('"use strict"; return (' + cleaned + ')')();
+                        return typeof val === 'number' && Number.isFinite(val) ? val : NaN;
+                    } catch {
+                        return NaN;
+                    }
+                }
+
+                function parseCoordToken(token) {
+                    const inner = token.trim().replace(/^\(|\)$/g, '').trim();
+                    if (coords[inner]) return { ...coords[inner] };
+                    const parts = inner.split(',');
+                    if (parts.length === 2) {
+                        const x = evalMathExpr(parts[0]);
+                        const y = evalMathExpr(parts[1]);
+                        if (!Number.isNaN(x) && !Number.isNaN(y)) return { x, y };
+                    }
+                    return null;
+                }
+
+                function cleanLabelText(raw) {
+                    let t = String(raw || '').trim();
+                    t = t.replace(/\\textit\{([^}]*)\}/g, '$1')
+                         .replace(/\\textbf\{([^}]*)\}/g, '$1')
+                         .replace(/\\emph\{([^}]*)\}/g, '$1')
+                         .replace(/\\text\{([^}]*)\}/g, '$1')
+                         .replace(/\\mathrm\{([^}]*)\}/g, '$1')
+                         .replace(/\$/g, '')
+                         .replace(/[{}]/g, '')
+                         .trim();
+                    return t;
+                }
+
+                function parseColor(optStr) {
+                    if (!optStr) return '#243D29';
+                    if (/gray!(\d+)/.test(optStr)) {
+                        const pct = parseInt(optStr.match(/gray!(\d+)/)[1], 10);
+                        return pct <= 45 ? '#cbd5e1' : '#94a3b8';
+                    }
+                    if (/\bgray\b/.test(optStr)) return '#94a3b8';
+                    if (/\bred\b/.test(optStr)) return '#dc2626';
+                    if (/\bblue\b/.test(optStr)) return '#2563eb';
+                    if (/\bgreen\b/.test(optStr)) return '#386b42';
+                    if (/\borange\b/.test(optStr)) return '#d97706';
+                    return '#243D29';
+                }
+
+                function parseStrokeWidth(optStr) {
+                    if (!optStr) return 1.3;
+                    if (/ultra thick/.test(optStr)) return 3.0;
+                    if (/very thick/.test(optStr)) return 2.4;
+                    if (/thick/.test(optStr)) return 1.8;
+                    if (/thin/.test(optStr)) return 0.9;
+                    return 1.3;
+                }
+
+                function buildTextNodeSvg(pt, optStr, rawLabel, isBoldDefault = false) {
+                    const label = cleanLabelText(rawLabel);
+                    if (!label) return '';
+                    let dx = 0, dy = 0, anchor = 'middle', dominant = 'central';
+                    if (/\bleft\b/.test(optStr)) { anchor = 'end'; dx = -7; }
+                    else if (/\bright\b/.test(optStr)) { anchor = 'start'; dx = 7; }
+                    if (/\babove\b/.test(optStr)) {
+                        const padM = optStr.match(/above\s*=\s*([0-9.]+)/);
+                        dy = -(padM ? parseFloat(padM[1]) + 6 : 10);
+                    } else if (/\bbelow\b/.test(optStr)) {
+                        const padM = optStr.match(/below\s*=\s*([0-9.]+)/);
+                        dy = (padM ? parseFloat(padM[1]) + 10 : 14);
+                    }
+                    const isItalic = /\\textit|\\emph/.test(rawLabel);
+                    const isBold = isBoldDefault || /\\textbf|\\bfseries/.test(optStr + rawLabel);
+                    const fontSize = isBold ? 13 : 12;
+                    const estHalfW = (label.length * 6.5) / UNIT + 0.35;
+                    trackPoint(pt.x + dx / UNIT, pt.y - dy / UNIT, estHalfW, 0.45);
+                    const sx = (pt.x * UNIT + dx).toFixed(1);
+                    const sy = (-pt.y * UNIT + dy).toFixed(1);
+                    return `<text x="${sx}" y="${sy}" text-anchor="${anchor}" dominant-baseline="${dominant}" fill="#243D29" font-family="Be Vietnam Pro, Inter, sans-serif" font-size="${fontSize}" font-weight="${isBold ? '700' : '500'}" font-style="${isItalic ? 'italic' : 'normal'}">${escapeHtml(label)}</text>`;
+                }
+
+                statements.forEach(stmt => {
+                    // 1. \coordinate (NAME) at (x, y)
+                    const coordM = stmt.match(/^\\coordinate\s*\(([^)]+)\)\s*at\s*\(([^)]+)\)/);
+                    if (coordM) {
+                        const pt = parseCoordToken(coordM[2]);
+                        if (pt) {
+                            coords[coordM[1].trim()] = pt;
+                            trackPoint(pt.x, pt.y, 0.2, 0.2);
+                        }
+                        return;
+                    }
+
+                    // 2. \node[...] at (x, y) {label}
+                    const nodeM = stmt.match(/^\\node(?:\[([^\]]*)\])?\s*at\s*\(([^)]+)\)\s*\{([\s\S]*)\}$/);
+                    if (nodeM) {
+                        const optStr = nodeM[1] || '';
+                        const pt = parseCoordToken(nodeM[2]);
+                        if (pt) {
+                            svgElements.push(buildTextNodeSvg(pt, optStr, nodeM[3], /bfseries/.test(optStr)));
+                        }
+                        return;
+                    }
+
+                    // 3. \fill[...] (x,y) circle (r)
+                    const fillCircleM = stmt.match(/^\\fill(?:\[([^\]]*)\])?\s*\(([^)]+)\)\s*circle\s*\(([^)]+)\)/);
+                    if (fillCircleM) {
+                        const optStr = fillCircleM[1] || '';
+                        const pt = parseCoordToken(fillCircleM[2]);
+                        if (pt) {
+                            const rVal = parseFloat(fillCircleM[3]) || 2.5;
+                            const rPx = fillCircleM[3].includes('pt') ? rVal * 1.2 : Math.max(2.5, rVal * UNIT);
+                            trackPoint(pt.x, pt.y, 0.2, 0.2);
+                            svgElements.push(`<circle cx="${(pt.x * UNIT).toFixed(1)}" cy="${(-pt.y * UNIT).toFixed(1)}" r="${rPx.toFixed(1)}" fill="${parseColor(optStr)}"/>`);
+                        }
+                        return;
+                    }
+
+                    // 4. \draw[...] ...
+                    const drawM = stmt.match(/^\\draw(?:\[([^\]]*)\])?\s*([\s\S]+)$/);
+                    if (drawM) {
+                        const optStr = drawM[1] || '';
+                        const rest = drawM[2].trim();
+                        const stroke = parseColor(optStr);
+                        const sw = parseStrokeWidth(optStr);
+                        const dash = /dashed/.test(optStr) ? ' stroke-dasharray="5,4"' : (/dotted/.test(optStr) ? ' stroke-dasharray="2,3"' : '');
+                        const hasEndArrow = /->|<->/.test(optStr);
+                        const hasStartArrow = /<-|<->/.test(optStr);
+                        const markerAttrs = `${hasEndArrow ? ' marker-end="url(#tikz-arrow-end)"' : ''}${hasStartArrow ? ' marker-start="url(#tikz-arrow-start)"' : ''}`;
+
+                        // Circle: (x,y) circle (r)
+                        const circM = rest.match(/^\(([^)]+)\)\s*circle\s*\(([^)]+)\)$/);
+                        if (circM) {
+                            const pt = parseCoordToken(circM[1]);
+                            const rNum = evalMathExpr(circM[2]);
+                            if (pt && !Number.isNaN(rNum)) {
+                                const rPx = circM[2].includes('pt') ? rNum * 1.2 : rNum * UNIT;
+                                const rUnits = circM[2].includes('pt') ? rNum / 25 : rNum;
+                                trackPoint(pt.x, pt.y, rUnits + 0.25, rUnits + 0.25);
+                                svgElements.push(`<circle cx="${(pt.x * UNIT).toFixed(1)}" cy="${(-pt.y * UNIT).toFixed(1)}" r="${rPx.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="${sw}"${dash}/>`);
+                            }
+                            return;
+                        }
+
+                        // Rectangle: (x1,y1) rectangle (x2,y2)
+                        const rectM = rest.match(/^\(([^)]+)\)\s*rectangle\s*\(([^)]+)\)$/);
+                        if (rectM) {
+                            const p1 = parseCoordToken(rectM[1]);
+                            const p2 = parseCoordToken(rectM[2]);
+                            if (p1 && p2) {
+                                trackPoint(p1.x, p1.y, 0.2, 0.2);
+                                trackPoint(p2.x, p2.y, 0.2, 0.2);
+                                const x = Math.min(p1.x, p2.x) * UNIT;
+                                const y = Math.min(-p1.y, -p2.y) * UNIT;
+                                const w = Math.abs(p2.x - p1.x) * UNIT;
+                                const h = Math.abs(p2.y - p1.y) * UNIT;
+                                svgElements.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="${sw}"${dash}/>`);
+                            }
+                            return;
+                        }
+
+                        // Polyline / line segments with optional trailing node[...] {label}
+                        let pathPart = rest;
+                        let trailingNode = null;
+                        const tailNodeM = rest.match(/node(?:\[([^\]]*)\])?\s*\{([^{}]*)\}\s*$/);
+                        if (tailNodeM) {
+                            trailingNode = { opt: tailNodeM[1] || '', label: tailNodeM[2] };
+                            pathPart = rest.slice(0, tailNodeM.index).trim();
+                        }
+
+                        const isCycle = /--\s*cycle\s*$/.test(pathPart);
+                        pathPart = pathPart.replace(/--\s*cycle\s*$/, '').trim();
+                        const segTokens = pathPart.split(/--/).map(s => s.trim()).filter(Boolean);
+                        const pts = segTokens.map(parseCoordToken).filter(Boolean);
+                        if (pts.length >= 2) {
+                            pts.forEach(p => trackPoint(p.x, p.y, 0.25, 0.25));
+                            const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${(p.x * UNIT).toFixed(1)} ${(-p.y * UNIT).toFixed(1)}`).join(' ') + (isCycle ? ' Z' : '');
+                            svgElements.push(`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${dash}${markerAttrs}/>`);
+                            if (trailingNode) {
+                                svgElements.push(buildTextNodeSvg(pts[pts.length - 1], trailingNode.opt, trailingNode.label, false));
+                            }
+                        }
+                    }
+                });
+
+                if (svgElements.length === 0 || !Number.isFinite(minX)) return null;
+
+                const vbX = (minX * UNIT - 14).toFixed(1);
+                const vbY = (-maxY * UNIT - 14).toFixed(1);
+                const vbW = ((maxX - minX) * UNIT + 28).toFixed(1);
+                const vbH = ((maxY - minY) * UNIT + 28).toFixed(1);
+
+                return `<svg viewBox="${vbX} ${vbY} ${vbW} ${vbH}" width="${Math.min(540, Math.round(parseFloat(vbW)))}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hình vẽ minh họa TikZ">
+                    <defs>
+                        <marker id="tikz-arrow-end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#243D29"/>
+                        </marker>
+                        <marker id="tikz-arrow-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                            <path d="M 9 1.5 L 0 5 L 9 8.5 z" fill="#243D29"/>
+                        </marker>
+                    </defs>
+                    ${svgElements.join('\n')}
+                </svg>`;
+            } catch (err) {
+                console.warn("Lỗi bộ dựng SVG từ TikZ:", err);
+                return null;
+            }
+        }
+
         function renderTikzOrSvgBlock(tikzCode) {
             if (!tikzCode || !tikzCode.trim()) return '';
             const trimmed = tikzCode.trim();
             if (trimmed.startsWith('<svg')) {
                 return `<div class="tikz-render-box my-2.5 p-2.5 bg-white rounded-xl border border-[#478653]/20 flex justify-center overflow-x-auto">${trimmed}</div>`;
             }
-            const wrappedTikz = trimmed.includes('\\begin{tikzpicture}')
-                ? trimmed
-                : `\\begin{tikzpicture}\n${trimmed}\n\\end{tikzpicture}`;
+            const wrappedTikz = sanitizeTikzSourceForBrowser(trimmed);
+            const encodedB64 = btoa(unescape(encodeURIComponent(wrappedTikz)));
+            const fallbackSvg = renderTikzToFallbackSvg(wrappedTikz);
+
+            if (fallbackSvg) {
+                return `
+                    <div class="tikz-render-box my-2.5 p-3 bg-white rounded-xl border border-[#478653]/20 flex flex-col items-center justify-center overflow-x-auto" data-tikz-b64="${encodedB64}" data-has-fallback="1">
+                        <div class="tikz-fallback-svg w-full flex justify-center">${fallbackSvg}</div>
+                    </div>
+                `;
+            }
+
             return `
-                <div class="tikz-render-box my-2.5 p-3 bg-white rounded-xl border border-[#478653]/20 flex flex-col items-center justify-center overflow-x-auto">
-                    <script type="text/tikz">${wrappedTikz}<\/script>
+                <div class="tikz-render-box my-2.5 p-3 bg-white rounded-xl border border-[#478653]/20 flex flex-col items-center justify-center overflow-x-auto" data-tikz-b64="${encodedB64}">
+                    <span class="tikz-status-msg text-[11px] text-[#386b42] italic">Đang biên dịch hình vẽ TikZ...</span>
                 </div>
             `;
         }
@@ -2935,8 +3380,52 @@
             renderQuestionEditorPreview(false);
         };
 
-        function triggerTikzJaxProcess() {
+        function mountTikzScriptsInBoxes(rootEl = document) {
+            const boxes = Array.from(rootEl.querySelectorAll('.tikz-render-box[data-tikz-b64]'));
+            boxes.forEach(box => {
+                if (box.dataset.tikzMounted === '1') return;
+                box.dataset.tikzMounted = '1';
+                // Nếu đã có SVG dựng trực tiếp sắc nét hỗ trợ tiếng Việt UTF-8 thì không cần chờ TikZJax Worker nữa
+                if (box.dataset.hasFallback === '1' && box.querySelector('.tikz-fallback-svg svg')) {
+                    return;
+                }
+                try {
+                    const rawCode = decodeURIComponent(escape(atob(box.dataset.tikzB64)));
+                    const texSafeCode = stripVietnameseForTexWorker(rawCode);
+                    const scriptEl = document.createElement('script');
+                    scriptEl.type = 'text/tikz';
+                    scriptEl.textContent = texSafeCode;
+                    box.appendChild(scriptEl);
+
+                    const observer = new MutationObserver(() => {
+                        const compiledSvg = box.querySelector('svg');
+                        if (compiledSvg) {
+                            const msg = box.querySelector('.tikz-status-msg');
+                            if (msg) msg.remove();
+                            observer.disconnect();
+                        }
+                    });
+                    observer.observe(box, { childList: true, subtree: true });
+
+                    setTimeout(() => {
+                        if (!box.querySelector('svg')) {
+                            const msg = box.querySelector('.tikz-status-msg');
+                            if (msg) {
+                                msg.textContent = 'Không thể biên dịch mã TikZ phức tạp này trên trình duyệt (thử đơn giản hóa lệnh hoặc dùng SVG/Ảnh minh họa).';
+                                msg.className = 'tikz-status-msg text-[11px] text-amber-800 bg-amber-50 px-2.5 py-1 rounded border border-amber-300';
+                            }
+                            observer.disconnect();
+                        }
+                    }, 8000);
+                } catch (e) {
+                    console.warn("Lỗi gắn script TikZ:", e);
+                }
+            });
+        }
+
+        function triggerTikzJaxProcess(attempt = 0) {
             try {
+                mountTikzScriptsInBoxes(document);
                 const pendingScripts = Array.from(document.querySelectorAll('script[type="text/tikz"]'))
                     .filter(el => !el.dataset.tikzProcessed);
                 if (pendingScripts.length === 0) return;
@@ -2946,6 +3435,8 @@
                         el.dataset.tikzProcessed = '1';
                         window.process_tikz(el);
                     });
+                } else if (attempt < 15) {
+                    setTimeout(() => triggerTikzJaxProcess(attempt + 1), 350);
                 }
             } catch (err) {
                 console.warn("TikZJax đang khởi tạo:", err);
@@ -3360,7 +3851,7 @@
             previewEl.innerHTML = html;
             const tikzSlot = document.getElementById('q-preview-tikz-slot');
             if (tikzSlot && tikzText) {
-                if (!forceRecompileTikz && tikzText === lastRenderedTikzCode && cachedTikzDom) {
+                if (!forceRecompileTikz && tikzText === lastRenderedTikzCode && cachedTikzDom && cachedTikzDom.querySelector('svg')) {
                     tikzSlot.appendChild(cachedTikzDom);
                 } else {
                     tikzSlot.innerHTML = renderTikzOrSvgBlock(tikzText);
@@ -3882,9 +4373,18 @@
         }
 
         window.jumpToExamQuestion = function(dispIdx) {
+            const scrollContainer = document.getElementById('exam-take-body');
             const card = document.getElementById(`take-question-card-${dispIdx}`);
-            if (card) {
-                card.scrollIntoView({ behavior: preferredScrollBehavior(), block: 'start' });
+            if (scrollContainer && card) {
+                const containerRect = scrollContainer.getBoundingClientRect();
+                const cardRect = card.getBoundingClientRect();
+                const targetTop = scrollContainer.scrollTop + (cardRect.top - containerRect.top) - 12;
+                scrollContainer.scrollTo({
+                    top: Math.max(0, targetTop),
+                    behavior: preferredScrollBehavior()
+                });
+            } else if (card) {
+                card.scrollIntoView({ behavior: preferredScrollBehavior(), block: 'nearest' });
             }
         };
 
