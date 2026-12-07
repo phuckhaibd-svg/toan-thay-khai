@@ -452,11 +452,30 @@
         .q-nav-chip.is-answered { background: rgb(163 207 120 / .38); border-color: var(--primary); }
         .q-nav-chip.is-flagged { background: rgb(244 189 80 / .42); border-color: #c27803; }
 
-        .tikz-render-box svg {
+        .tikz-render-box svg,
+        .visual-media-box svg,
+        .visual-media-box img {
             max-width: 100%;
             height: auto;
             display: block;
             margin-inline: auto;
+        }
+
+        .math-rich-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .82rem;
+            background: white;
+        }
+        .math-rich-table th,
+        .math-rich-table td {
+            border: 1px solid rgb(71 134 83 / .35);
+            padding: .42rem .6rem;
+            text-align: center;
+        }
+        .math-rich-table th {
+            background: rgb(163 207 120 / .28);
+            font-weight: 700;
         }
 
         .site-footer { background: var(--surface); border-top: 1px solid var(--line); }
@@ -1280,7 +1299,7 @@
                     <i data-lucide="clipboard-check" class="w-5 h-5 text-[#F4BD50]"></i>
                     <div>
                         <h3 class="text-base sm:text-lg font-bold">Cài đặt bài kiểm tra</h3>
-                        <p class="text-xs text-[#F4F8EF]">Thiết lập thông tin chung, thời gian và tùy chọn hiển thị kết quả</p>
+                        <p class="text-xs text-[#F4F8EF]">Thiết lập chế độ, thời gian, đảo đề và hiển thị kết quả</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeExamSetupModal()" class="p-1.5 rounded-lg hover:bg-white/20 text-white transition cursor-pointer">
@@ -1290,7 +1309,7 @@
 
             <form onsubmit="handleProceedToExamBuilder(event)" class="p-5 sm:p-6 overflow-y-auto space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold text-[#243D29] uppercase tracking-wider mb-1.5">Tên bài kiểm tra <span class="text-red-600">*</span></label>
+                    <label class="block text-xs font-semibold text-[#243D29] uppercase tracking-wider mb-1.5">Tên bài kiểm tra / Luyện tập <span class="text-red-600">*</span></label>
                     <input type="text" id="exam-setup-title" required placeholder="VD: Kiểm tra 15 phút - Chương II Đại số" class="w-full px-3.5 py-2.5 rounded-xl border border-[#478653]/30 focus:border-[#478653] focus:ring-2 focus:ring-[#A3CF78]/40 outline-none text-sm">
                 </div>
 
@@ -1303,6 +1322,23 @@
                     <div>
                         <label class="block text-xs font-semibold text-[#243D29] uppercase tracking-wider mb-1.5">Lớp áp dụng <span class="text-red-600">*</span></label>
                         <select id="exam-setup-class" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#478653]/30 focus:border-[#478653] outline-none text-sm bg-white cursor-pointer">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-[#243D29] uppercase tracking-wider mb-1.5">Chế độ làm bài</label>
+                        <select id="exam-setup-mode" onchange="updateSetupAttemptLimitState()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#478653]/30 focus:border-[#478653] outline-none text-sm bg-white cursor-pointer">
+                            <option value="official">Kiểm tra chính thức (Lưu thống kê)</option>
+                            <option value="practice">Luyện tập tự do (Không lưu thống kê)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-[#243D29] uppercase tracking-wider mb-1.5">Giới hạn lượt làm</label>
+                        <select id="exam-setup-attempt-limit" class="w-full px-3.5 py-2.5 rounded-xl border border-[#478653]/30 focus:border-[#478653] outline-none text-sm bg-white cursor-pointer">
+                            <option value="0">Không giới hạn số lượt</option>
+                            <option value="1">Giới hạn 1 lượt / học sinh</option>
                         </select>
                     </div>
                 </div>
@@ -1329,8 +1365,16 @@
                 </div>
 
                 <div class="bg-[#F4F8EF] border border-[#478653]/25 rounded-2xl p-4 space-y-3">
-                    <p class="text-xs font-bold text-[#243D29] uppercase tracking-wider">Tùy chọn sau khi học sinh nộp bài</p>
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <p class="text-xs font-bold text-[#243D29] uppercase tracking-wider">Chống nhìn bài & Hiển thị sau khi nộp</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                            <input type="checkbox" id="exam-setup-shuffle-q" checked class="w-4 h-4 rounded accent-[#478653]">
+                            <span class="text-sm font-semibold text-[#243D29]">Đảo thứ tự câu hỏi</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                            <input type="checkbox" id="exam-setup-shuffle-opt" checked class="w-4 h-4 rounded accent-[#478653]">
+                            <span class="text-sm font-semibold text-[#243D29]">Đảo phương án A/B/C/D</span>
+                        </label>
                         <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
                             <input type="checkbox" id="exam-setup-show-score" checked class="w-4 h-4 rounded accent-[#478653]">
                             <span class="text-sm font-semibold text-[#243D29]">Hiện điểm</span>
@@ -1340,7 +1384,7 @@
                             <span class="text-sm font-semibold text-[#243D29]">Hiện đáp án</span>
                         </label>
                     </div>
-                    <p class="text-[11px] text-[#243D29]/70">Giáo viên có thể bật/tắt độc lập từng mục hoặc cả hai.</p>
+                    <p class="text-[11px] text-[#243D29]/70">Khi bật đảo đề, mỗi lượt làm sẽ xáo trộn câu hỏi và phương án nhưng vẫn chấm và lưu chính xác theo câu gốc.</p>
                 </div>
 
                 <div class="pt-2 flex items-center justify-end gap-2.5">
@@ -1366,6 +1410,8 @@
                         <span>•</span>
                         <span id="builder-badge-class">Lớp</span>
                         <span>•</span>
+                        <span id="builder-badge-mode">Chính thức</span>
+                        <span>•</span>
                         <span id="builder-badge-duration">Không giới hạn</span>
                         <span>•</span>
                         <span id="builder-question-count">0 câu hỏi</span>
@@ -1390,18 +1436,40 @@
             </div>
 
             <div class="px-4 sm:px-6 py-2.5 bg-[#F4F8EF] border-b border-[#478653]/20 flex flex-wrap items-center justify-between gap-3 shrink-0">
-                <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#243D29]">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-[#243D29]">
                     <label class="inline-flex items-center gap-1.5">
-                        <span>Thời gian (phút):</span>
-                        <input type="number" id="builder-duration-input" min="0" max="360" step="1" onchange="syncDraftExamFlags()" class="w-20 px-2.5 py-1 rounded-lg border border-[#478653]/30 bg-white text-xs font-bold text-center">
+                        <span>Chế độ:</span>
+                        <select id="builder-mode-select" onchange="syncDraftExamFlags()" class="px-2 py-1 rounded-lg border border-[#478653]/30 bg-white text-xs font-bold">
+                            <option value="official">Chính thức (Lưu thống kê)</option>
+                            <option value="practice">Luyện tập (Không lưu)</option>
+                        </select>
                     </label>
-                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <label class="inline-flex items-center gap-1.5">
+                        <span>Lượt làm:</span>
+                        <select id="builder-attempt-limit-select" onchange="syncDraftExamFlags()" class="px-2 py-1 rounded-lg border border-[#478653]/30 bg-white text-xs font-bold">
+                            <option value="0">Nhiều lượt</option>
+                            <option value="1">1 lượt / HS</option>
+                        </select>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5">
+                        <span>Phút:</span>
+                        <input type="number" id="builder-duration-input" min="0" max="360" step="1" onchange="syncDraftExamFlags()" class="w-16 px-2 py-1 rounded-lg border border-[#478653]/30 bg-white text-xs font-bold text-center">
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                        <input type="checkbox" id="builder-shuffle-q" onchange="syncDraftExamFlags()" class="w-4 h-4 rounded accent-[#478653]">
+                        <span>Đảo câu</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                        <input type="checkbox" id="builder-shuffle-opt" onchange="syncDraftExamFlags()" class="w-4 h-4 rounded accent-[#478653]">
+                        <span>Đảo A/B/C/D</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
                         <input type="checkbox" id="builder-show-score" onchange="syncDraftExamFlags()" class="w-4 h-4 rounded accent-[#478653]">
-                        <span>Hiện điểm sau khi nộp</span>
+                        <span>Hiện điểm</span>
                     </label>
-                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
                         <input type="checkbox" id="builder-show-answers" onchange="syncDraftExamFlags()" class="w-4 h-4 rounded accent-[#478653]">
-                        <span>Hiện đáp án sau khi nộp</span>
+                        <span>Hiện đáp án</span>
                     </label>
                 </div>
                 <button type="button" onclick="openNewQuestionEditor()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#478653] hover:bg-[#386b42] text-white text-xs font-bold transition shadow-sm cursor-pointer">
@@ -1458,22 +1526,49 @@
                                 <label class="block text-xs font-semibold text-[#243D29] mb-1">Nội dung câu hỏi (Hỗ trợ gõ công thức LaTeX: <code>$...$</code> hoặc <code>$$...$$</code>) <span class="text-red-600">*</span></label>
                                 <textarea id="q-prompt-input" rows="3" oninput="renderQuestionEditorPreview()" placeholder="VD: Giải phương trình $\sqrt{x^2 - 4x + 4} = 3$. Giá trị của $x$ là:" class="w-full px-3.5 py-2.5 rounded-xl border border-[#478653]/30 focus:border-[#478653] focus:ring-2 focus:ring-[#A3CF78]/40 outline-none text-sm"></textarea>
                             </div>
+
+                            <div class="bg-[#F4F8EF]/70 border border-[#478653]/20 rounded-xl p-3 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label class="text-xs font-semibold text-[#243D29]">Chèn hình minh họa (Ảnh trực tiếp hoặc Link ảnh)</label>
+                                    <div class="flex items-center gap-2">
+                                        <label class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#A3CF78]/30 border border-[#478653]/30 text-[11px] font-bold text-[#243D29] cursor-pointer">
+                                            <span>Tải ảnh từ máy</span>
+                                            <input type="file" id="q-image-file-input" accept="image/*" onchange="handleQuestionImageFileUpload(event)" class="hidden">
+                                        </label>
+                                        <button type="button" onclick="clearQuestionImage()" class="text-[11px] text-red-700 hover:underline font-semibold cursor-pointer">Xóa ảnh</button>
+                                    </div>
+                                </div>
+                                <input type="text" id="q-image-url-input" oninput="renderQuestionEditorPreview(false)" placeholder="Dán link ảnh (https://...) hoặc tải ảnh từ máy ở nút bên trên..." class="w-full px-3 py-2 rounded-lg border border-[#478653]/30 bg-white focus:border-[#478653] outline-none text-xs">
+                            </div>
+
+                            <div class="bg-[#F4F8EF]/70 border border-[#478653]/20 rounded-xl p-3 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                                    <label class="text-xs font-semibold text-[#243D29]">Bảng biến thiên / Bảng giá trị / Đồ thị SVG</label>
+                                    <div class="flex flex-wrap items-center gap-1">
+                                        <button type="button" onclick="insertVisualPreset('bpt')" class="px-2 py-0.5 rounded bg-white hover:bg-[#A3CF78]/30 border border-[#478653]/25 text-[10px] font-bold text-[#243D29] cursor-pointer">+ Bảng biến thiên</button>
+                                        <button type="button" onclick="insertVisualPreset('table')" class="px-2 py-0.5 rounded bg-white hover:bg-[#A3CF78]/30 border border-[#478653]/25 text-[10px] font-bold text-[#243D29] cursor-pointer">+ Bảng giá trị</button>
+                                        <button type="button" onclick="insertVisualPreset('graph')" class="px-2 py-0.5 rounded bg-white hover:bg-[#A3CF78]/30 border border-[#478653]/25 text-[10px] font-bold text-[#243D29] cursor-pointer">+ Đồ thị SVG</button>
+                                    </div>
+                                </div>
+                                <textarea id="q-table-graph-input" rows="3" oninput="renderQuestionEditorPreview(false)" placeholder="Nhập bảng dùng dấu | ngăn cột (hỗ trợ LaTeX $...$) hoặc dán mã <svg>...</svg> / <table>...</table>" class="w-full px-3 py-2 rounded-lg border border-[#478653]/30 bg-white focus:border-[#478653] outline-none text-xs font-mono"></textarea>
+                            </div>
+
                             <div>
                                 <div class="flex items-center justify-between mb-1">
-                                    <label class="block text-xs font-semibold text-[#243D29]">Hình vẽ bằng code TikZ (<code>\begin{tikzpicture}...\end{tikzpicture}</code>) hoặc SVG</label>
+                                    <label class="block text-xs font-semibold text-[#243D29]">Hình vẽ bằng code TikZ (<code>\begin{tikzpicture}...\end{tikzpicture}</code>)</label>
                                     <button type="button" onclick="renderQuestionEditorPreview(true)" class="text-[11px] font-bold text-[#386b42] hover:underline cursor-pointer">Biên dịch lại TikZ</button>
                                 </div>
-                                <textarea id="q-tikz-input" rows="4" oninput="scheduleTikzPreview()" placeholder="Dán code TikZ: \begin{tikzpicture} ... \end{tikzpicture} — TikZJax sẽ tự biên dịch thành hình vẽ trực tiếp!" class="w-full px-3.5 py-2 rounded-xl border border-[#478653]/30 focus:border-[#478653] outline-none text-xs font-mono"></textarea>
+                                <textarea id="q-tikz-input" rows="3" oninput="scheduleTikzPreview()" placeholder="Dán code TikZ: \begin{tikzpicture} ... \end{tikzpicture} — TikZJax sẽ tự biên dịch thành hình vẽ trực tiếp!" class="w-full px-3.5 py-2 rounded-xl border border-[#478653]/30 focus:border-[#478653] outline-none text-xs font-mono"></textarea>
                             </div>
                         </div>
 
                         <div class="bg-[#F4F8EF] border border-[#478653]/25 rounded-xl p-3.5 flex flex-col justify-between space-y-2">
                             <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#386b42]">
                                 <span>Xem trước hiển thị câu hỏi</span>
-                                <span>KaTeX + TikZJax</span>
+                                <span>KaTeX + Ảnh/Bảng + TikZ</span>
                             </div>
-                            <div id="q-live-preview" class="bg-white rounded-lg p-3 border border-[#478653]/15 text-sm text-[#243D29] min-h-[8rem] overflow-x-auto leading-relaxed">
-                                <span class="text-xs text-[#243D29]/50 italic">Nội dung công thức và hình vẽ TikZ sẽ hiển thị trực tiếp tại đây...</span>
+                            <div id="q-live-preview" class="bg-white rounded-lg p-3 border border-[#478653]/15 text-sm text-[#243D29] min-h-[12rem] overflow-x-auto leading-relaxed">
+                                <span class="text-xs text-[#243D29]/50 italic">Nội dung công thức, bảng/đồ thị, ảnh và hình vẽ TikZ sẽ hiển thị trực tiếp tại đây...</span>
                             </div>
                         </div>
                     </div>
@@ -1562,6 +1657,8 @@
                         <span>•</span>
                         <span id="take-exam-class">Lớp</span>
                         <span>•</span>
+                        <span id="take-exam-mode-badge">Chính thức</span>
+                        <span>•</span>
                         <span id="take-exam-total-q">0 câu</span>
                         <span>•</span>
                         <span id="take-exam-max-pts">Thang 10 điểm</span>
@@ -1594,7 +1691,7 @@
             <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 bg-[#F4F8EF]/55" id="exam-take-body">
                 <div class="bg-white rounded-2xl border border-[#478653]/30 p-4 sm:p-5 space-y-2 shadow-2xs">
                     <label for="student-exam-name-input" class="block text-xs font-bold text-[#243D29] uppercase tracking-wider">Họ và tên học sinh <span class="text-red-600">*</span></label>
-                    <input type="text" id="student-exam-name-input" required oninput="saveStudentExamDraft()" placeholder="Nhập đầy đủ Họ và Tên của em để thầy thống kê..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#478653]/35 focus:border-[#478653] focus:ring-2 focus:ring-[#A3CF78]/40 outline-none text-sm font-medium">
+                    <input type="text" id="student-exam-name-input" required oninput="saveStudentExamDraft()" placeholder="Nhập đầy đủ Họ và Tên của em..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#478653]/35 focus:border-[#478653] focus:ring-2 focus:ring-[#A3CF78]/40 outline-none text-sm font-medium">
                     <p id="take-exam-note-box" class="text-xs text-[#243D29]/75 pt-1"></p>
                 </div>
 
@@ -1730,6 +1827,7 @@
         let editingQuestionIndex = -1;
         let currentEditorQType = 'mcq';
         let activeStudentExam = null;
+        let activeAttemptPresentation = []; // [{ origQIndex, optionOrder: [0,1,2,3] }]
         let studentExamSubmitted = false;
         let isSubmittingStudentExam = false;
         let tikzPreviewTimer = null;
@@ -1799,7 +1897,8 @@
                 announcements: `math_repo_announcements_${appId}`,
                 docs: `math_repo_docs_${appId}`,
                 exams: `math_repo_exams_${appId}`,
-                submissions: `math_repo_exam_submissions_${appId}`
+                submissions: `math_repo_exam_submissions_${appId}`,
+                attemptHistory: `math_repo_attempt_history_${appId}`
             };
         }
 
@@ -2723,7 +2822,7 @@
         }
 
         // ==========================================
-        // 5. TẠO & SOẠN BÀI KIỂM TRA (GIÁO VIÊN) + TIKZJAX + CHIA ĐIỂM
+        // 5. TẠO & SOẠN BÀI KIỂM TRA (GIÁO VIÊN) + ẢNH + BẢNG/ĐỒ THỊ + TIKZJAX + ĐẢO ĐỀ + CHẾ ĐỘ LUYỆN TẬP
         // ==========================================
         function roundPts(val) {
             return Math.round((Number(val) || 0) * 1000) / 1000;
@@ -2765,6 +2864,51 @@
             }
         }
 
+        function renderQuestionImageBlock(imageUrl) {
+            if (!imageUrl || !imageUrl.trim()) return '';
+            const src = imageUrl.trim();
+            return `
+                <div class="visual-media-box my-2.5 p-2.5 bg-[#F4F8EF] rounded-xl border border-[#478653]/20">
+                    <img src="${escapeHtml(src)}" alt="Hình minh họa câu hỏi" loading="lazy" class="rounded-lg max-h-72 object-contain">
+                </div>
+            `;
+        }
+
+        function renderTableOrGraphBlock(rawContent) {
+            if (!rawContent || !rawContent.trim()) return '';
+            const trimmed = rawContent.trim();
+
+            if (trimmed.startsWith('<svg') || trimmed.startsWith('<table')) {
+                return `<div class="visual-media-box my-2.5 p-2.5 bg-white rounded-xl border border-[#478653]/20 overflow-x-auto">${trimmed}</div>`;
+            }
+
+            const lines = trimmed.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const tableLines = lines.filter(l => l.includes('|'));
+            if (tableLines.length >= 2) {
+                const parsedRows = tableLines.map(line =>
+                    line.replace(/^\|+|\|+$/g, '').split('|').map(cell => cell.trim())
+                );
+                const isSeparatorRow = (row) => row.every(c => /^:?-{2,}:?$/.test(c));
+                const headerRow = parsedRows[0];
+                const bodyRows = parsedRows.slice(1).filter(r => !isSeparatorRow(r));
+
+                return `
+                    <div class="my-2.5 overflow-x-auto rounded-xl border border-[#478653]/25">
+                        <table class="math-rich-table">
+                            <thead>
+                                <tr>${headerRow.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>
+                            </thead>
+                            <tbody>
+                                ${bodyRows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            return `<div class="my-2 p-2.5 bg-[#F4F8EF] rounded-xl border border-[#478653]/20 text-xs font-mono whitespace-pre-line">${escapeHtml(trimmed)}</div>`;
+        }
+
         function renderTikzOrSvgBlock(tikzCode) {
             if (!tikzCode || !tikzCode.trim()) return '';
             const trimmed = tikzCode.trim();
@@ -2780,6 +2924,69 @@
                 </div>
             `;
         }
+
+        function renderQuestionVisuals(q) {
+            if (!q) return '';
+            return [
+                renderQuestionImageBlock(q.imageUrl),
+                renderTableOrGraphBlock(q.tableOrGraph),
+                renderTikzOrSvgBlock(q.tikz)
+            ].join('');
+        }
+
+        window.handleQuestionImageFileUpload = function(event) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            if (file.size > 900 * 1024) {
+                showToast("Ảnh nên nhỏ hơn 900KB để lưu ổn định trên máy chủ/trình duyệt.", "info");
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const urlInput = document.getElementById('q-image-url-input');
+                if (urlInput && typeof reader.result === 'string') {
+                    urlInput.value = reader.result;
+                    renderQuestionEditorPreview(false);
+                    showToast("Đã chèn ảnh minh họa!", "success");
+                }
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.clearQuestionImage = function() {
+            const urlInput = document.getElementById('q-image-url-input');
+            const fileInput = document.getElementById('q-image-file-input');
+            if (urlInput) urlInput.value = '';
+            if (fileInput) fileInput.value = '';
+            renderQuestionEditorPreview(false);
+        };
+
+        window.insertVisualPreset = function(presetType) {
+            const area = document.getElementById('q-table-graph-input');
+            if (!area) return;
+
+            if (presetType === 'bpt') {
+                area.value = [
+                    'x | $-\\infty$ | $1$ | $+\\infty$',
+                    '$y\'$ | $+$ | $0$ | $-$',
+                    '$y$ | Tăng $\\nearrow$ $2$ |  | $1$ $\\searrow$ Giảm'
+                ].join('\n');
+            } else if (presetType === 'table') {
+                area.value = [
+                    'x | $-2$ | $-1$ | $0$ | $1$ | $2$',
+                    '$y = x^2$ | $4$ | $1$ | $0$ | $1$ | $4$'
+                ].join('\n');
+            } else if (presetType === 'graph') {
+                area.value = `<svg viewBox="-120 -120 240 240" width="220" height="220" xmlns="http://www.w3.org/2000/svg">
+  <line x1="-110" y1="0" x2="110" y2="0" stroke="#243D29" stroke-width="1.5"/>
+  <line x1="0" y1="-110" x2="0" y2="110" stroke="#243D29" stroke-width="1.5"/>
+  <text x="102" y="-6" font-size="11" fill="#243D29">x</text>
+  <text x="6" y="-98" font-size="11" fill="#243D29">y</text>
+  <text x="-12" y="14" font-size="11" fill="#243D29">O</text>
+  <path d="M -80 -64 Q 0 96 80 -64" fill="none" stroke="#478653" stroke-width="2.5"/>
+</svg>`;
+            }
+            renderQuestionEditorPreview(false);
+        };
 
         function triggerTikzJaxProcess() {
             try {
@@ -2829,6 +3036,18 @@
             if (input) input.value = String(minutes);
         };
 
+        window.updateSetupAttemptLimitState = function() {
+            const modeEl = document.getElementById('exam-setup-mode');
+            const limitEl = document.getElementById('exam-setup-attempt-limit');
+            if (!modeEl || !limitEl) return;
+            if (modeEl.value === 'practice') {
+                limitEl.value = '0';
+                limitEl.disabled = true;
+            } else {
+                limitEl.disabled = false;
+            }
+        };
+
         window.openExamSetupModal = function() {
             const gradeSelect = document.getElementById('exam-setup-grade');
             const grades = getSortedGrades();
@@ -2836,8 +3055,13 @@
             updateExamSetupClassDropdown();
 
             document.getElementById('exam-setup-title').value = '';
+            document.getElementById('exam-setup-mode').value = 'official';
+            document.getElementById('exam-setup-attempt-limit').value = '0';
+            document.getElementById('exam-setup-attempt-limit').disabled = false;
             document.getElementById('exam-setup-duration').value = '45';
             document.getElementById('exam-setup-note').value = '';
+            document.getElementById('exam-setup-shuffle-q').checked = true;
+            document.getElementById('exam-setup-shuffle-opt').checked = true;
             document.getElementById('exam-setup-show-score').checked = true;
             document.getElementById('exam-setup-show-answers').checked = true;
 
@@ -2866,8 +3090,12 @@
             const title = document.getElementById('exam-setup-title').value.trim();
             const grade = document.getElementById('exam-setup-grade').value;
             const className = document.getElementById('exam-setup-class').value;
+            const mode = document.getElementById('exam-setup-mode').value || 'official';
+            const maxAttempts = mode === 'practice' ? 0 : Math.max(0, parseInt(document.getElementById('exam-setup-attempt-limit').value, 10) || 0);
             const durationMinutes = Math.max(0, parseInt(document.getElementById('exam-setup-duration').value, 10) || 0);
             const note = document.getElementById('exam-setup-note').value.trim();
+            const shuffleQuestions = document.getElementById('exam-setup-shuffle-q').checked;
+            const shuffleOptions = document.getElementById('exam-setup-shuffle-opt').checked;
             const showScore = document.getElementById('exam-setup-show-score').checked;
             const showAnswers = document.getElementById('exam-setup-show-answers').checked;
 
@@ -2878,8 +3106,12 @@
                 title,
                 grade,
                 className,
+                mode,
+                maxAttempts,
                 durationMinutes,
                 note,
+                shuffleQuestions,
+                shuffleOptions,
                 showScore,
                 showAnswers,
                 questions: [],
@@ -2895,20 +3127,37 @@
             return mins > 0 ? `${mins} phút` : 'Không giới hạn';
         }
 
+        function formatExamModeBadge(exam) {
+            const isPractice = exam?.mode === 'practice';
+            const limit = Number(exam?.maxAttempts) || 0;
+            if (isPractice) return 'Luyện tập (không lưu)';
+            return limit === 1 ? 'Chính thức • 1 lượt' : 'Chính thức';
+        }
+
         window.openExamBuilderModal = function(examObj) {
             currentDraftExam = JSON.parse(JSON.stringify(examObj));
             const mins = Math.max(0, Number(currentDraftExam.durationMinutes) || 0);
+            const mode = currentDraftExam.mode === 'practice' ? 'practice' : 'official';
+            const limit = mode === 'practice' ? 0 : (Number(currentDraftExam.maxAttempts) === 1 ? 1 : 0);
+
             document.getElementById('builder-exam-title').textContent = currentDraftExam.title;
             document.getElementById('builder-badge-grade').textContent = currentDraftExam.grade;
             document.getElementById('builder-badge-class').textContent = currentDraftExam.className;
+            document.getElementById('builder-badge-mode').textContent = formatExamModeBadge(currentDraftExam);
             document.getElementById('builder-badge-duration').textContent = formatDurationLabel(mins);
+
+            document.getElementById('builder-mode-select').value = mode;
+            document.getElementById('builder-attempt-limit-select').value = String(limit);
+            document.getElementById('builder-attempt-limit-select').disabled = mode === 'practice';
             document.getElementById('builder-duration-input').value = String(mins);
+            document.getElementById('builder-shuffle-q').checked = currentDraftExam.shuffleQuestions !== false;
+            document.getElementById('builder-shuffle-opt').checked = currentDraftExam.shuffleOptions !== false;
             document.getElementById('builder-show-score').checked = currentDraftExam.showScore !== false;
             document.getElementById('builder-show-answers').checked = currentDraftExam.showAnswers !== false;
 
             const btnSubs = document.getElementById('btn-builder-submissions');
             if (btnSubs) {
-                btnSubs.classList.toggle('hidden', !currentDraftExam.id);
+                btnSubs.classList.toggle('hidden', !currentDraftExam.id || mode === 'practice');
             }
 
             closeQuestionEditor();
@@ -2929,12 +3178,29 @@
 
         window.syncDraftExamFlags = function() {
             if (!currentDraftExam) return;
+            const mode = document.getElementById('builder-mode-select')?.value === 'practice' ? 'practice' : 'official';
+            const limitEl = document.getElementById('builder-attempt-limit-select');
+            if (limitEl) {
+                if (mode === 'practice') limitEl.value = '0';
+                limitEl.disabled = mode === 'practice';
+            }
+            const maxAttempts = mode === 'practice' ? 0 : (Number(limitEl?.value) === 1 ? 1 : 0);
             const mins = Math.max(0, parseInt(document.getElementById('builder-duration-input')?.value, 10) || 0);
+
+            currentDraftExam.mode = mode;
+            currentDraftExam.maxAttempts = maxAttempts;
             currentDraftExam.durationMinutes = mins;
+            currentDraftExam.shuffleQuestions = document.getElementById('builder-shuffle-q').checked;
+            currentDraftExam.shuffleOptions = document.getElementById('builder-shuffle-opt').checked;
             currentDraftExam.showScore = document.getElementById('builder-show-score').checked;
             currentDraftExam.showAnswers = document.getElementById('builder-show-answers').checked;
+
+            const modeBadge = document.getElementById('builder-badge-mode');
             const durBadge = document.getElementById('builder-badge-duration');
+            const btnSubs = document.getElementById('btn-builder-submissions');
+            if (modeBadge) modeBadge.textContent = formatExamModeBadge(currentDraftExam);
             if (durBadge) durBadge.textContent = formatDurationLabel(mins);
+            if (btnSubs) btnSubs.classList.toggle('hidden', !currentDraftExam.id || mode === 'practice');
         };
 
         window.sanitizeShortCell = function(inputEl, index) {
@@ -2966,6 +3232,8 @@
                 document.getElementById('question-editor-heading').textContent = `Chỉnh sửa câu ${editIdx + 1}`;
                 document.getElementById('btn-save-question-text').textContent = 'Cập nhật câu hỏi';
                 document.getElementById('q-prompt-input').value = q.prompt || '';
+                document.getElementById('q-image-url-input').value = q.imageUrl || '';
+                document.getElementById('q-table-graph-input').value = q.tableOrGraph || '';
                 document.getElementById('q-tikz-input').value = q.tikz || '';
                 document.getElementById('q-points-input').value = q.points ?? (q.type === 'tf' ? 1 : 0.25);
 
@@ -2995,6 +3263,8 @@
                 document.getElementById('question-editor-heading').textContent = 'Thêm câu hỏi mới';
                 document.getElementById('btn-save-question-text').textContent = 'Lưu câu hỏi vào đề';
                 document.getElementById('q-prompt-input').value = '';
+                document.getElementById('q-image-url-input').value = '';
+                document.getElementById('q-table-graph-input').value = '';
                 document.getElementById('q-tikz-input').value = '';
                 document.getElementById('q-points-input').value = '0.25';
                 const equalRadio = document.querySelector('input[name="tf-scoring-mode"][value="equal"]');
@@ -3102,16 +3372,20 @@
             if (!previewEl) return;
 
             const promptText = document.getElementById('q-prompt-input')?.value.trim() || '';
+            const imageUrl = document.getElementById('q-image-url-input')?.value.trim() || '';
+            const tableGraphText = document.getElementById('q-table-graph-input')?.value.trim() || '';
             const tikzText = document.getElementById('q-tikz-input')?.value.trim() || '';
 
-            if (!promptText && !tikzText) {
+            if (!promptText && !imageUrl && !tableGraphText && !tikzText) {
                 lastRenderedTikzCode = null;
                 cachedTikzDom = null;
-                previewEl.innerHTML = `<span class="text-xs text-[#243D29]/50 italic">Nội dung công thức và hình vẽ TikZ sẽ hiển thị trực tiếp tại đây...</span>`;
+                previewEl.innerHTML = `<span class="text-xs text-[#243D29]/50 italic">Nội dung công thức, bảng/đồ thị, ảnh và hình vẽ TikZ sẽ hiển thị trực tiếp tại đây...</span>`;
                 return;
             }
 
             let html = `<div class="font-medium whitespace-pre-line">${escapeHtml(promptText)}</div>`;
+            html += renderQuestionImageBlock(imageUrl);
+            html += renderTableOrGraphBlock(tableGraphText);
             html += `<div id="q-preview-tikz-slot"></div>`;
 
             if (currentEditorQType === 'mcq') {
@@ -3151,6 +3425,8 @@
         window.saveQuestionToDraft = function() {
             if (!currentDraftExam) return;
             const prompt = document.getElementById('q-prompt-input').value.trim();
+            const imageUrl = document.getElementById('q-image-url-input').value.trim();
+            const tableOrGraph = document.getElementById('q-table-graph-input').value.trim();
             const tikz = document.getElementById('q-tikz-input').value.trim();
             const points = parseFloat(document.getElementById('q-points-input').value);
 
@@ -3168,6 +3444,8 @@
                 type: currentEditorQType,
                 points: roundPts(points),
                 prompt,
+                imageUrl,
+                tableOrGraph,
                 tikz
             };
 
@@ -3311,7 +3589,7 @@
                             </div>
                         </div>
                         <div class="text-sm font-medium text-[#243D29] whitespace-pre-line">${escapeHtml(q.prompt)}</div>
-                        ${renderTikzOrSvgBlock(q.tikz)}
+                        ${renderQuestionVisuals(q)}
                         ${answerDetailHtml}
                     </div>
                 `;
@@ -3335,8 +3613,12 @@
                 title: currentDraftExam.title,
                 grade: currentDraftExam.grade,
                 className: currentDraftExam.className,
+                mode: currentDraftExam.mode === 'practice' ? 'practice' : 'official',
+                maxAttempts: currentDraftExam.mode === 'practice' ? 0 : (Number(currentDraftExam.maxAttempts) === 1 ? 1 : 0),
                 durationMinutes: Math.max(0, Number(currentDraftExam.durationMinutes) || 0),
                 note: currentDraftExam.note || '',
+                shuffleQuestions: currentDraftExam.shuffleQuestions !== false,
+                shuffleOptions: currentDraftExam.shuffleOptions !== false,
                 showScore: currentDraftExam.showScore !== false,
                 showAnswers: currentDraftExam.showAnswers !== false,
                 totalPoints: getExamTotalPoints(currentDraftExam),
@@ -3394,8 +3676,84 @@
         };
 
         // ==========================================
-        // 6. HỌC SINH LÀM BÀI, ĐỒNG HỒ, NHÁP, ĐIỀU HƯỚNG, CHI TIẾT & CSV
+        // 6. HỌC SINH LÀM BÀI, ĐẢO ĐỀ, LUYỆN TẬP / GIỚI HẠN LƯỢT, ĐỒNG HỒ, NHÁP, CHI TIẾT & CSV
         // ==========================================
+        function shuffleArrayCopy(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildAttemptPresentation(exam, savedPresentation = null) {
+            const qs = exam?.questions || [];
+            const qIndices = qs.map((_, idx) => idx);
+            const orderedQIndices = exam?.shuffleQuestions !== false ? shuffleArrayCopy(qIndices) : qIndices;
+
+            const savedMap = new Map();
+            if (Array.isArray(savedPresentation)) {
+                savedPresentation.forEach(item => {
+                    if (item && typeof item.origQIndex === 'number') {
+                        savedMap.set(item.origQIndex, item.optionOrder);
+                    }
+                });
+            }
+
+            return orderedQIndices.map(origQIndex => {
+                const q = qs[origQIndex] || {};
+                let optionOrder = [0, 1, 2, 3];
+                if (q.type === 'mcq') {
+                    const existingOrder = savedMap.get(origQIndex);
+                    if (Array.isArray(existingOrder) && existingOrder.length === 4) {
+                        optionOrder = existingOrder;
+                    } else {
+                        optionOrder = exam?.shuffleOptions !== false ? shuffleArrayCopy([0, 1, 2, 3]) : [0, 1, 2, 3];
+                    }
+                }
+                return { origQIndex, optionOrder };
+            });
+        }
+
+        function hasReachedAttemptLimit(exam, studentName) {
+            if (!exam || exam.mode === 'practice') return false;
+            const limit = Number(exam.maxAttempts) || 0;
+            if (limit !== 1) return false;
+
+            const normalizedName = normalizeSearchText((studentName || '').replace(/\s+/g, ' ').trim());
+            const matchedServerCount = allExamSubmissions.filter(s =>
+                s.examId === exam.id &&
+                (!normalizedName || normalizeSearchText((s.studentName || '').replace(/\s+/g, ' ').trim()) === normalizedName)
+            ).length;
+
+            let localCount = 0;
+            try {
+                const key = getStorageKeys().attemptHistory;
+                const log = JSON.parse(localStorage.getItem(key) || '{}');
+                const entries = Array.isArray(log[exam.id]) ? log[exam.id] : [];
+                localCount = entries.filter(n => !normalizedName || normalizeSearchText(n) === normalizedName).length;
+            } catch {
+                // bỏ qua
+            }
+
+            return Math.max(matchedServerCount, localCount) >= 1;
+        }
+
+        function recordAttemptInBrowserLog(examId, studentName) {
+            if (!examId) return;
+            try {
+                const key = getStorageKeys().attemptHistory;
+                const log = JSON.parse(localStorage.getItem(key) || '{}');
+                const entries = Array.isArray(log[examId]) ? log[examId] : [];
+                entries.push(normalizeSearchText((studentName || '').replace(/\s+/g, ' ').trim()));
+                log[examId] = entries;
+                localStorage.setItem(key, JSON.stringify(log));
+            } catch {
+                // bỏ qua
+            }
+        }
+
         function stopExamTimer() {
             if (examTimerInterval) {
                 clearInterval(examTimerInterval);
@@ -3488,23 +3846,24 @@
         }
 
         function collectCurrentStudentAnswersState() {
-            const qs = activeStudentExam?.questions || [];
-            const answers = {};
-            qs.forEach((q, idx) => {
+            const answersByOrigIndex = {};
+            activeAttemptPresentation.forEach((slot, dispIdx) => {
+                const q = activeStudentExam?.questions?.[slot.origQIndex];
+                if (!q) return;
                 if (q.type === 'mcq') {
-                    const checked = document.querySelector(`input[name="stu-mcq-${idx}"]:checked`);
-                    answers[idx] = checked ? Number(checked.value) : null;
+                    const checked = document.querySelector(`input[name="stu-mcq-${dispIdx}"]:checked`);
+                    answersByOrigIndex[slot.origQIndex] = checked ? Number(checked.value) : null;
                 } else if (q.type === 'tf') {
                     const stmts = q.statements || [];
-                    answers[idx] = stmts.map((_, sIdx) => {
-                        const checked = document.querySelector(`input[name="stu-tf-${idx}-${sIdx}"]:checked`);
+                    answersByOrigIndex[slot.origQIndex] = stmts.map((_, sIdx) => {
+                        const checked = document.querySelector(`input[name="stu-tf-${dispIdx}-${sIdx}"]:checked`);
                         return checked ? (checked.value === 'true') : null;
                     });
                 } else if (q.type === 'short') {
-                    answers[idx] = [0, 1, 2, 3].map(cIdx => document.getElementById(`stu-short-${idx}-${cIdx}`)?.value.trim() || '');
+                    answersByOrigIndex[slot.origQIndex] = [0, 1, 2, 3].map(cIdx => document.getElementById(`stu-short-${dispIdx}-${cIdx}`)?.value.trim() || '');
                 }
             });
-            return answers;
+            return answersByOrigIndex;
         }
 
         function isQuestionAnsweredInState(q, ansVal) {
@@ -3526,6 +3885,7 @@
             const studentName = document.getElementById('student-exam-name-input')?.value || '';
             const payload = {
                 studentName,
+                presentation: activeAttemptPresentation,
                 answers: collectCurrentStudentAnswersState(),
                 flagged: Array.from(flaggedQuestionIndices),
                 remainingSeconds,
@@ -3546,11 +3906,11 @@
             }
         };
 
-        window.toggleFlagQuestion = function(idx) {
-            if (flaggedQuestionIndices.has(idx)) {
-                flaggedQuestionIndices.delete(idx);
+        window.toggleFlagQuestion = function(dispIdx) {
+            if (flaggedQuestionIndices.has(dispIdx)) {
+                flaggedQuestionIndices.delete(dispIdx);
             } else {
-                flaggedQuestionIndices.add(idx);
+                flaggedQuestionIndices.add(dispIdx);
             }
             renderExamQuestionNav();
             updateQuestionFlagButtons();
@@ -3558,11 +3918,10 @@
         };
 
         function updateQuestionFlagButtons() {
-            const qs = activeStudentExam?.questions || [];
-            qs.forEach((_, idx) => {
-                const btn = document.getElementById(`btn-flag-q-${idx}`);
+            activeAttemptPresentation.forEach((_, dispIdx) => {
+                const btn = document.getElementById(`btn-flag-q-${dispIdx}`);
                 if (!btn) return;
-                const isFlagged = flaggedQuestionIndices.has(idx);
+                const isFlagged = flaggedQuestionIndices.has(dispIdx);
                 btn.className = isFlagged
                     ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4BD50]/45 border border-amber-600 text-[#78350f] text-xs font-bold cursor-pointer'
                     : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4F8EF] hover:bg-[#A3CF78]/25 border border-[#478653]/25 text-[#243D29] text-xs font-semibold cursor-pointer';
@@ -3571,8 +3930,8 @@
             lucide.createIcons();
         }
 
-        window.jumpToExamQuestion = function(idx) {
-            const card = document.getElementById(`take-question-card-${idx}`);
+        window.jumpToExamQuestion = function(dispIdx) {
+            const card = document.getElementById(`take-question-card-${dispIdx}`);
             if (card) {
                 card.scrollIntoView({ behavior: preferredScrollBehavior(), block: 'start' });
             }
@@ -3581,20 +3940,20 @@
         function renderExamQuestionNav() {
             const chipsEl = document.getElementById('exam-question-nav-chips');
             if (!chipsEl || !activeStudentExam) return;
-            const qs = activeStudentExam.questions || [];
-            const answers = collectCurrentStudentAnswersState();
+            const answersByOrig = collectCurrentStudentAnswersState();
 
-            chipsEl.innerHTML = qs.map((q, idx) => {
-                const answered = isQuestionAnsweredInState(q, answers[idx]);
-                const flagged = flaggedQuestionIndices.has(idx);
+            chipsEl.innerHTML = activeAttemptPresentation.map((slot, dispIdx) => {
+                const q = activeStudentExam.questions?.[slot.origQIndex];
+                const answered = isQuestionAnsweredInState(q, answersByOrig[slot.origQIndex]);
+                const flagged = flaggedQuestionIndices.has(dispIdx);
                 const cls = [
                     'q-nav-chip',
                     answered ? 'is-answered' : '',
                     flagged ? 'is-flagged' : ''
                 ].filter(Boolean).join(' ');
                 return `
-                    <button type="button" onclick="jumpToExamQuestion(${idx})" class="${cls}" title="Câu ${idx + 1}${flagged ? ' (Chưa chắc chắn)' : answered ? ' (Đã làm)' : ''}">
-                        <span>${idx + 1}</span>
+                    <button type="button" onclick="jumpToExamQuestion(${dispIdx})" class="${cls}" title="Câu ${dispIdx + 1}${flagged ? ' (Chưa chắc chắn)' : answered ? ' (Đã làm)' : ''}">
+                        <span>${dispIdx + 1}</span>
                         ${flagged ? '<span aria-hidden="true">⚑</span>' : ''}
                     </button>
                 `;
@@ -3605,6 +3964,14 @@
             const exam = allExams.find(ex => ex.id === examId);
             if (!exam) return;
 
+            if (!isTeacherLoggedIn && hasReachedAttemptLimit(exam, '')) {
+                const anySub = allExamSubmissions.find(s => s.examId === exam.id);
+                if (anySub && Number(exam.maxAttempts) === 1) {
+                    showToast("Bài kiểm tra này giới hạn 1 lượt làm và đã có lượt nộp.", "error");
+                    return;
+                }
+            }
+
             stopExamTimer();
             activeStudentExam = JSON.parse(JSON.stringify(exam));
             studentExamSubmitted = false;
@@ -3612,6 +3979,8 @@
             flaggedQuestionIndices = new Set();
 
             const savedDraft = readExamDraftFromStorage(exam.id);
+            activeAttemptPresentation = buildAttemptPresentation(exam, savedDraft?.presentation);
+
             if (savedDraft && Array.isArray(savedDraft.flagged)) {
                 flaggedQuestionIndices = new Set(savedDraft.flagged.map(n => Number(n)));
             }
@@ -3619,14 +3988,19 @@
             const maxExamPts = getExamTotalPoints(exam);
             document.getElementById('take-exam-grade').textContent = exam.grade || '';
             document.getElementById('take-exam-class').textContent = exam.className || '';
+            document.getElementById('take-exam-mode-badge').textContent = formatExamModeBadge(exam);
             document.getElementById('take-exam-total-q').textContent = `${(exam.questions || []).length} câu hỏi`;
             document.getElementById('take-exam-max-pts').textContent = `Tổng ${maxExamPts} điểm`;
             document.getElementById('take-exam-title').textContent = exam.title || 'Bài kiểm tra';
 
             const noteBox = document.getElementById('take-exam-note-box');
             if (noteBox) {
-                noteBox.textContent = exam.note ? `Ghi chú của thầy: ${exam.note}` : '';
-                noteBox.classList.toggle('hidden', !exam.note);
+                const modeNote = exam.mode === 'practice'
+                    ? 'Chế độ luyện tập tự do: làm thử thoải mái, kết quả không lưu vào bảng thống kê của giáo viên.'
+                    : (Number(exam.maxAttempts) === 1 ? 'Bài kiểm tra chính thức giới hạn 1 lượt làm / học sinh.' : '');
+                const combinedNote = [exam.note, modeNote].filter(Boolean).join(' • ');
+                noteBox.textContent = combinedNote;
+                noteBox.classList.toggle('hidden', !combinedNote);
             }
 
             const nameInput = document.getElementById('student-exam-name-input');
@@ -3661,25 +4035,25 @@
             lucide.createIcons();
         };
 
-        function applyDraftAnswersToDom(answers) {
-            if (!answers || !activeStudentExam) return;
-            const qs = activeStudentExam.questions || [];
-            qs.forEach((q, idx) => {
-                const val = answers[idx];
-                if (val === undefined || val === null) return;
+        function applyDraftAnswersToDom(answersByOrig) {
+            if (!answersByOrig || !activeStudentExam) return;
+            activeAttemptPresentation.forEach((slot, dispIdx) => {
+                const q = activeStudentExam.questions?.[slot.origQIndex];
+                const val = answersByOrig[slot.origQIndex];
+                if (!q || val === undefined || val === null) return;
                 if (q.type === 'mcq' && typeof val === 'number' && val >= 0) {
-                    const radio = document.querySelector(`input[name="stu-mcq-${idx}"][value="${val}"]`);
+                    const radio = document.querySelector(`input[name="stu-mcq-${dispIdx}"][value="${val}"]`);
                     if (radio) radio.checked = true;
                 } else if (q.type === 'tf' && Array.isArray(val)) {
                     val.forEach((v, sIdx) => {
                         if (v === true || v === false) {
-                            const radio = document.querySelector(`input[name="stu-tf-${idx}-${sIdx}"][value="${String(v)}"]`);
+                            const radio = document.querySelector(`input[name="stu-tf-${dispIdx}-${sIdx}"][value="${String(v)}"]`);
                             if (radio) radio.checked = true;
                         }
                     });
                 } else if (q.type === 'short' && Array.isArray(val)) {
                     for (let cIdx = 0; cIdx < 4; cIdx++) {
-                        const inp = document.getElementById(`stu-short-${idx}-${cIdx}`);
+                        const inp = document.getElementById(`stu-short-${dispIdx}-${cIdx}`);
                         if (inp && val[cIdx] !== undefined) inp.value = String(val[cIdx]);
                     }
                 }
@@ -3691,24 +4065,29 @@
             document.getElementById('exam-take-modal').classList.add('hidden');
         };
 
-        function renderStudentExamQuestions(showCorrections, gradedDetails, showScore = false) {
+        function renderStudentExamQuestions(showCorrections, gradedByOrigMap, showScore = false) {
             const container = document.getElementById('exam-take-questions-container');
             if (!container || !activeStudentExam) return;
 
-            const qs = activeStudentExam.questions || [];
-            container.innerHTML = qs.map((q, idx) => {
-                const detail = gradedDetails ? gradedDetails[idx] : null;
+            const letters = ['A', 'B', 'C', 'D'];
+            container.innerHTML = activeAttemptPresentation.map((slot, dispIdx) => {
+                const q = activeStudentExam.questions?.[slot.origQIndex];
+                if (!q) return '';
+                const detail = gradedByOrigMap ? gradedByOrigMap[slot.origQIndex] : null;
                 const qMaxPts = roundPts(q.points ?? 1);
-                const isFlagged = flaggedQuestionIndices.has(idx);
+                const isFlagged = flaggedQuestionIndices.has(dispIdx);
                 let inputHtml = '';
 
                 if (q.type === 'mcq') {
-                    const letters = ['A', 'B', 'C', 'D'];
+                    const optOrder = Array.isArray(slot.optionOrder) && slot.optionOrder.length === 4
+                        ? slot.optionOrder
+                        : [0, 1, 2, 3];
                     inputHtml = `
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
-                            ${(q.options || []).map((opt, oIdx) => {
-                                const isChosen = detail && detail.studentChoice === oIdx;
-                                const isRight = oIdx === q.correctIndex;
+                            ${optOrder.map((origOptIdx, shownIdx) => {
+                                const optText = (q.options || [])[origOptIdx] || '';
+                                const isChosen = detail && detail.studentChoice === origOptIdx;
+                                const isRight = origOptIdx === q.correctIndex;
                                 let cardStyle = 'bg-[#F4F8EF]/65 border-[#478653]/25 hover:border-[#478653]';
                                 let badge = '';
                                 if (studentExamSubmitted && showCorrections) {
@@ -3722,8 +4101,8 @@
                                 }
                                 return `
                                     <label class="flex items-center gap-2.5 p-3 rounded-xl border transition ${studentExamSubmitted ? '' : 'cursor-pointer'} ${cardStyle}">
-                                        <input type="radio" name="stu-mcq-${idx}" value="${oIdx}" onchange="saveStudentExamDraft(); renderExamQuestionNav();" ${isChosen ? 'checked' : ''} ${studentExamSubmitted ? 'disabled' : ''} class="w-4 h-4 accent-[#478653]">
-                                        <span class="text-sm"><strong>${letters[oIdx]}.</strong> ${escapeHtml(opt)}</span>
+                                        <input type="radio" name="stu-mcq-${dispIdx}" value="${origOptIdx}" onchange="saveStudentExamDraft(); renderExamQuestionNav();" ${isChosen ? 'checked' : ''} ${studentExamSubmitted ? 'disabled' : ''} class="w-4 h-4 accent-[#478653]">
+                                        <span class="text-sm"><strong>${letters[shownIdx]}.</strong> ${escapeHtml(optText)}</span>
                                         ${badge}
                                     </label>
                                 `;
@@ -3731,7 +4110,7 @@
                         </div>
                     `;
                 } else if (q.type === 'tf') {
-                    const letters = ['a', 'b', 'c', 'd'];
+                    const tfLetters = ['a', 'b', 'c', 'd'];
                     inputHtml = `
                         <div class="space-y-2 mt-3">
                             ${(q.statements || []).map((st, sIdx) => {
@@ -3741,15 +4120,15 @@
                                     : '';
                                 return `
                                     <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#F4F8EF]/65 border border-[#478653]/20">
-                                        <div class="text-sm flex-1 min-w-[14rem]"><strong>${letters[sIdx]})</strong> ${escapeHtml(st.text)}</div>
+                                        <div class="text-sm flex-1 min-w-[14rem]"><strong>${tfLetters[sIdx]})</strong> ${escapeHtml(st.text)}</div>
                                         <div class="flex items-center gap-2 shrink-0">
                                             ${rightHint}
                                             <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#478653]/25 text-xs font-bold ${studentExamSubmitted ? '' : 'cursor-pointer'}">
-                                                <input type="radio" name="stu-tf-${idx}-${sIdx}" value="true" onchange="saveStudentExamDraft(); renderExamQuestionNav();" ${chosenVal === true ? 'checked' : ''} ${studentExamSubmitted ? 'disabled' : ''} class="accent-[#478653]">
+                                                <input type="radio" name="stu-tf-${dispIdx}-${sIdx}" value="true" onchange="saveStudentExamDraft(); renderExamQuestionNav();" ${chosenVal === true ? 'checked' : ''} ${studentExamSubmitted ? 'disabled' : ''} class="accent-[#478653]">
                                                 <span>Đúng</span>
                                             </label>
                                             <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#478653]/25 text-xs font-bold ${studentExamSubmitted ? '' : 'cursor-pointer'}">
-                                                <input type="radio" name="stu-tf-${idx}-${sIdx}" value="false" onchange="saveStudentExamDraft(); renderExamQuestionNav();" ${chosenVal === false ? 'checked' : ''} ${studentExamSubmitted ? 'disabled' : ''} class="accent-red-600">
+                                                <input type="radio" name="stu-tf-${dispIdx}-${sIdx}" value="false" onchange="saveStudentExamDraft(); renderExamQuestionNav();" ${chosenVal === false ? 'checked' : ''} ${studentExamSubmitted ? 'disabled' : ''} class="accent-red-600">
                                                 <span>Sai</span>
                                             </label>
                                         </div>
@@ -3767,7 +4146,7 @@
                         <div class="mt-3 space-y-2">
                             <div class="flex flex-wrap items-center gap-2.5">
                                 ${[0, 1, 2, 3].map(cIdx => `
-                                    <input type="text" maxlength="1" id="stu-short-${idx}-${cIdx}" value="${escapeHtml(savedCells[cIdx] || '')}" oninput="sanitizeShortCell(this, ${cIdx})" ${studentExamSubmitted ? 'disabled' : ''} class="short-answer-cell" aria-label="Câu ${idx + 1} ô ${cIdx + 1}">
+                                    <input type="text" maxlength="1" id="stu-short-${dispIdx}-${cIdx}" value="${escapeHtml(savedCells[cIdx] || '')}" oninput="sanitizeShortCell(this, ${cIdx})" ${studentExamSubmitted ? 'disabled' : ''} class="short-answer-cell" aria-label="Câu ${dispIdx + 1} ô ${cIdx + 1}">
                                 `).join('')}
                                 ${answerBanner}
                             </div>
@@ -3781,12 +4160,12 @@
                     : `<span class="text-xs font-semibold text-[#243D29]/65">${qMaxPts} điểm</span>`;
 
                 return `
-                    <div id="take-question-card-${idx}" class="bg-white rounded-2xl border border-[#478653]/25 p-4 sm:p-5 space-y-2 shadow-2xs scroll-mt-3">
+                    <div id="take-question-card-${dispIdx}" class="bg-white rounded-2xl border border-[#478653]/25 p-4 sm:p-5 space-y-2 shadow-2xs scroll-mt-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-lg bg-[#478653] text-white text-xs font-bold">Câu ${idx + 1}</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-[#478653] text-white text-xs font-bold">Câu ${dispIdx + 1}</span>
                                 ${!studentExamSubmitted ? `
-                                    <button type="button" id="btn-flag-q-${idx}" onclick="toggleFlagQuestion(${idx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${isFlagged ? 'bg-[#F4BD50]/45 border border-amber-600 text-[#78350f] font-bold' : 'bg-[#F4F8EF] hover:bg-[#A3CF78]/25 border border-[#478653]/25 text-[#243D29] font-semibold'} text-xs cursor-pointer">
+                                    <button type="button" id="btn-flag-q-${dispIdx}" onclick="toggleFlagQuestion(${dispIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${isFlagged ? 'bg-[#F4BD50]/45 border border-amber-600 text-[#78350f] font-bold' : 'bg-[#F4F8EF] hover:bg-[#A3CF78]/25 border border-[#478653]/25 text-[#243D29] font-semibold'} text-xs cursor-pointer">
                                         <i data-lucide="flag" class="w-3.5 h-3.5"></i>
                                         <span>${isFlagged ? 'Chưa chắc chắn' : 'Đánh dấu'}</span>
                                     </button>
@@ -3795,7 +4174,7 @@
                             ${earnedTag}
                         </div>
                         <div class="text-sm font-medium text-[#243D29] whitespace-pre-line leading-relaxed">${escapeHtml(q.prompt)}</div>
-                        ${renderTikzOrSvgBlock(q.tikz)}
+                        ${renderQuestionVisuals(q)}
                         ${inputHtml}
                     </div>
                 `;
@@ -3824,6 +4203,11 @@
                 studentName = "Học sinh (Tự động nộp khi hết giờ)";
             }
 
+            if (!isTeacherLoggedIn && hasReachedAttemptLimit(activeStudentExam, studentName)) {
+                showToast(`Bài này giới hạn 1 lượt làm và "${studentName}" đã nộp trước đó!`, "error");
+                return;
+            }
+
             stopExamTimer();
             isSubmittingStudentExam = true;
             const submitBtnEl = document.getElementById('btn-submit-student-exam');
@@ -3832,40 +4216,44 @@
             const qs = activeStudentExam.questions || [];
             let earnedPoints = 0;
             let maxPoints = 0;
-            const gradedDetails = [];
+            // Chấm điểm theo đúng chỉ số câu hỏi gốc (origQIndex) và chỉ số phương án gốc
+            const gradedByOrigMap = {};
 
-            qs.forEach((q, idx) => {
+            activeAttemptPresentation.forEach((slot, dispIdx) => {
+                const origIdx = slot.origQIndex;
+                const q = qs[origIdx];
+                if (!q) return;
                 const qMaxPts = roundPts(q.points ?? 1);
                 maxPoints += qMaxPts;
 
                 if (q.type === 'mcq') {
-                    const checked = document.querySelector(`input[name="stu-mcq-${idx}"]:checked`);
+                    const checked = document.querySelector(`input[name="stu-mcq-${dispIdx}"]:checked`);
                     const studentChoice = checked ? Number(checked.value) : -1;
                     const isCorrect = studentChoice === q.correctIndex;
                     const qEarned = isCorrect ? qMaxPts : 0;
                     earnedPoints += qEarned;
-                    gradedDetails.push({
-                        questionIndex: idx,
+                    gradedByOrigMap[origIdx] = {
+                        questionIndex: origIdx,
                         type: 'mcq',
                         studentChoice,
                         correctIndex: q.correctIndex,
                         isCorrect,
                         earned: qEarned,
                         maxPoints: qMaxPts
-                    });
+                    };
                 } else if (q.type === 'tf') {
                     const stmts = q.statements || [];
                     let subCorrect = 0;
                     const studentTf = stmts.map((st, sIdx) => {
-                        const checked = document.querySelector(`input[name="stu-tf-${idx}-${sIdx}"]:checked`);
+                        const checked = document.querySelector(`input[name="stu-tf-${dispIdx}-${sIdx}"]:checked`);
                         const val = checked ? (checked.value === 'true') : null;
                         if (val !== null && val === st.isTrue) subCorrect += 1;
                         return val;
                     });
                     const qEarned = computeTfQuestionScore(qMaxPts, q.tfScoringMode || 'equal', subCorrect, stmts.length);
                     earnedPoints += qEarned;
-                    gradedDetails.push({
-                        questionIndex: idx,
+                    gradedByOrigMap[origIdx] = {
+                        questionIndex: origIdx,
                         type: 'tf',
                         studentTf,
                         correctTf: stmts.map(s => Boolean(s.isTrue)),
@@ -3873,58 +4261,63 @@
                         totalSub: stmts.length,
                         earned: qEarned,
                         maxPoints: qMaxPts
-                    });
+                    };
                 } else if (q.type === 'short') {
-                    const studentCells = [0, 1, 2, 3].map(cIdx => document.getElementById(`stu-short-${idx}-${cIdx}`)?.value.trim() || '');
+                    const studentCells = [0, 1, 2, 3].map(cIdx => document.getElementById(`stu-short-${dispIdx}-${cIdx}`)?.value.trim() || '');
                     const expectedCells = (q.shortCells || ['', '', '', '']).map(c => (c || '').trim());
                     const isCorrect = studentCells.join('') === expectedCells.join('');
                     const qEarned = isCorrect ? qMaxPts : 0;
                     earnedPoints += qEarned;
-                    gradedDetails.push({
-                        questionIndex: idx,
+                    gradedByOrigMap[origIdx] = {
+                        questionIndex: origIdx,
                         type: 'short',
                         studentCells,
                         expectedCells,
                         isCorrect,
                         earned: qEarned,
                         maxPoints: qMaxPts
-                    });
+                    };
                 }
             });
 
+            const gradedDetails = qs.map((_, origIdx) => gradedByOrigMap[origIdx] || null);
             earnedPoints = roundPts(earnedPoints);
             maxPoints = roundPts(maxPoints);
             const score10 = maxPoints > 0 ? Math.round((earnedPoints / maxPoints) * 100) / 10 : 0;
             studentExamSubmitted = true;
             clearExamDraftFromStorage(activeStudentExam.id);
 
-            const submissionPayload = {
-                examId: activeStudentExam.id,
-                examTitle: activeStudentExam.title,
-                grade: activeStudentExam.grade,
-                className: activeStudentExam.className,
-                studentName,
-                score10,
-                earnedPoints,
-                maxPoints,
-                autoSubmitted: autoByTimeout,
-                gradedDetails,
-                submittedAt: Date.now()
-            };
+            const isPracticeMode = activeStudentExam.mode === 'practice';
+            if (!isPracticeMode) {
+                recordAttemptInBrowserLog(activeStudentExam.id, studentName);
+                const submissionPayload = {
+                    examId: activeStudentExam.id,
+                    examTitle: activeStudentExam.title,
+                    grade: activeStudentExam.grade,
+                    className: activeStudentExam.className,
+                    studentName,
+                    score10,
+                    earnedPoints,
+                    maxPoints,
+                    autoSubmitted: autoByTimeout,
+                    gradedDetails,
+                    submittedAt: Date.now()
+                };
 
-            let savedToFirestore = false;
-            if (useFirestore && db && activeStudentExam.id) {
-                try {
-                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'exam_submissions'), submissionPayload);
-                    savedToFirestore = true;
-                } catch (err) {
-                    console.warn("Lỗi lưu lượt nộp bài lên Firestore:", err);
+                let savedToFirestore = false;
+                if (useFirestore && db && activeStudentExam.id) {
+                    try {
+                        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'exam_submissions'), submissionPayload);
+                        savedToFirestore = true;
+                    } catch (err) {
+                        console.warn("Lỗi lưu lượt nộp bài lên Firestore:", err);
+                    }
                 }
+                if (!savedToFirestore) {
+                    allExamSubmissions.unshift({ id: 'sub_' + Date.now(), ...submissionPayload });
+                }
+                saveToLocalStorage();
             }
-            if (!savedToFirestore) {
-                allExamSubmissions.unshift({ id: 'sub_' + Date.now(), ...submissionPayload });
-            }
-            saveToLocalStorage();
 
             const nameInput = document.getElementById('student-exam-name-input');
             if (nameInput) nameInput.disabled = true;
@@ -3943,24 +4336,31 @@
                 resultBox.classList.remove('hidden');
                 resultBox.innerHTML = `
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h4 class="text-base font-bold text-[#243D29]">${autoByTimeout ? 'Hết giờ làm bài — Đã tự động nộp bài của ' : 'Đã ghi nhận bài làm của '}${escapeHtml(studentName)}!</h4>
+                        <h4 class="text-base font-bold text-[#243D29]">${autoByTimeout ? 'Hết giờ làm bài — Đã tự động nộp bài của ' : 'Kết quả bài làm của '}${escapeHtml(studentName)}</h4>
                         ${showScore
                             ? `<span class="px-3.5 py-1 rounded-xl bg-[#478653] text-white text-sm font-bold">Điểm đạt được: ${earnedPoints} / ${maxPoints} điểm (Quy đổi: ${score10} / 10)</span>`
                             : `<span class="px-3 py-1 rounded-xl bg-[#F4F8EF] text-[#243D29] text-xs font-semibold border border-[#478653]/25">Giáo viên đã ẩn điểm số</span>`
                         }
                     </div>
                     <p class="text-xs text-[#243D29]/75">
-                        ${showAnswers
-                            ? 'Xem chi tiết đáp án đúng/sai ở từng câu bên dưới.'
-                            : 'Bài làm đã được gửi tới Thầy Phúc Khải để thống kê.'}
+                        ${isPracticeMode
+                            ? 'Chế độ luyện tập tự do: điểm này không lưu vào bảng thống kê của giáo viên.'
+                            : (showAnswers
+                                ? 'Xem chi tiết đáp án đúng/sai theo đề gốc ở từng câu bên dưới.'
+                                : 'Bài làm chính thức đã được gửi tới Thầy Phúc Khải để thống kê.')}
                     </p>
                 `;
             }
 
-            renderStudentExamQuestions(showAnswers, gradedDetails, showScore);
+            renderStudentExamQuestions(showAnswers, gradedByOrigMap, showScore);
             renderExamQuestionNav();
             document.getElementById('exam-take-body')?.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
-            showToast(autoByTimeout ? "Hết giờ! Hệ thống đã tự động nộp bài." : "Nộp bài kiểm tra thành công!", autoByTimeout ? "info" : "success");
+            showToast(
+                isPracticeMode
+                    ? "Đã chấm bài luyện tập (không lưu thống kê)."
+                    : (autoByTimeout ? "Hết giờ! Hệ thống đã tự động nộp bài." : "Nộp bài kiểm tra thành công!"),
+                autoByTimeout ? "info" : "success"
+            );
         };
 
         window.openExamSubmissionsModal = function(examId) {
@@ -4026,8 +4426,8 @@
                 'Điểm quy đổi (thang 10)',
                 'Thời gian nộp',
                 'Hình thức nộp',
-                ...qs.map((_, idx) => `Câu ${idx + 1} (Bài làm)`),
-                ...qs.map((_, idx) => `Câu ${idx + 1} (Điểm)`)
+                ...qs.map((_, idx) => `Câu gốc ${idx + 1} (Bài làm)`),
+                ...qs.map((_, idx) => `Câu gốc ${idx + 1} (Điểm)`)
             ];
 
             const rows = subs.map((s, idx) => {
@@ -4204,10 +4604,11 @@
                     return `
                         <div class="p-3.5 rounded-xl bg-[#F4F8EF]/65 border border-[#478653]/20 space-y-1">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-[#243D29]">Câu ${idx + 1}</span>
+                                <span class="text-xs font-bold text-[#243D29]">Câu gốc ${idx + 1}</span>
                                 <span class="text-xs font-bold text-[#386b42]">${qEarned} / ${qMax} điểm</span>
                             </div>
                             <div class="text-xs sm:text-sm font-medium text-[#243D29] whitespace-pre-line">${escapeHtml(q.prompt)}</div>
+                            ${renderQuestionVisuals(q)}
                             ${bodyHtml}
                         </div>
                     `;
@@ -4226,6 +4627,7 @@
             `;
 
             renderMathInElementSafe(panel);
+            triggerTikzJaxProcess();
         }
 
         window.closeSubmissionDetailPanel = function() {
@@ -4487,7 +4889,7 @@
 
                     if (searchTerms.length > 0) {
                         const searchableText = normalizeSearchText(
-                            [ex.title, ex.note, ex.grade, ex.className, 'bài kiểm tra'].join(' ')
+                            [ex.title, ex.note, ex.grade, ex.className, 'bài kiểm tra', 'luyện tập'].join(' ')
                         );
                         if (!searchTerms.every(term => searchableText.includes(term))) return false;
                     }
@@ -4519,13 +4921,15 @@
                 grid.innerHTML = filteredExams.map(ex => {
                     const qCount = (ex.questions || []).length;
                     const maxPts = getExamTotalPoints(ex);
+                    const isPractice = ex.mode === 'practice';
                     const subCount = allExamSubmissions.filter(s => s.examId === ex.id).length;
                     const durText = (Number(ex.durationMinutes) || 0) > 0 ? `${ex.durationMinutes} phút` : '';
+                    const modeLabel = isPractice ? 'Luyện tập' : (Number(ex.maxAttempts) === 1 ? '1 lượt' : 'Chính thức');
                     return `
                         <article class="document-card card-exams">
                             <span class="document-category bg-[#4E9484]/20 text-[#243D29]">
                                 <i data-lucide="clipboard-check" aria-hidden="true"></i>
-                                Bài kiểm tra (${qCount} câu • ${maxPts}đ${durText ? ` • ${durText}` : ''})
+                                ${modeLabel} (${qCount} câu • ${maxPts}đ${durText ? ` • ${durText}` : ''})
                             </span>
                             <h3 class="line-clamp-2">${escapeHtml(ex.title || '')}</h3>
                             ${ex.note ? `<p class="line-clamp-2">${escapeHtml(ex.note)}</p>` : ''}
@@ -4538,9 +4942,9 @@
                             <div class="document-actions">
                                 <button type="button" data-exam-id="${escapeHtml(ex.id)}" onclick="openStudentExamModal(this.dataset.examId)" class="site-button button-primary document-view">
                                     <i data-lucide="pen-line" aria-hidden="true"></i>
-                                    <span>Bắt đầu làm bài</span>
+                                    <span>${isPractice ? 'Luyện tập ngay' : 'Bắt đầu làm bài'}</span>
                                 </button>
-                                ${isTeacherLoggedIn ? `
+                                ${isTeacherLoggedIn && !isPractice ? `
                                     <button type="button" data-exam-id="${escapeHtml(ex.id)}" onclick="openExamSubmissionsModal(this.dataset.examId)" class="site-button" title="Xem học sinh đã làm bài & Xuất CSV">
                                         <i data-lucide="users" aria-hidden="true"></i>
                                         <span>${subCount}</span>
