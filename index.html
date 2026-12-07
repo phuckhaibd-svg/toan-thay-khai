@@ -3107,7 +3107,48 @@
 
                 function cleanLabelText(raw) {
                     let t = String(raw || '').trim();
-                    t = t.replace(/\\textit\{([^}]*)\}/g, '$1')
+                    const superscriptMap = {
+                        '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+                        '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+                        '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', 'n': 'ⁿ'
+                    };
+                    const subscriptMap = {
+                        '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄',
+                        '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
+                        '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎'
+                    };
+                    // Chuyển các macro LaTeX thông dụng sang ký tự Unicode chuẩn trong SVG
+                    t = t.replace(/\^\s*\{?\s*\\circ\s*\}?/g, '°')
+                         .replace(/\\circ\b/g, '°')
+                         .replace(/\\degree\b/g, '°')
+                         .replace(/\\widehat\{([^}]*)\}/g, '$1̂')
+                         .replace(/\\angle\b/g, '∠')
+                         .replace(/\\triangle\b/g, '△')
+                         .replace(/\\perp\b/g, '⊥')
+                         .replace(/\\parallel\b/g, '∥')
+                         .replace(/\\alpha\b/g, 'α')
+                         .replace(/\\beta\b/g, 'β')
+                         .replace(/\\gamma\b/g, 'γ')
+                         .replace(/\\delta\b/g, 'δ')
+                         .replace(/\\theta\b/g, 'θ')
+                         .replace(/\\varphi\b/g, 'φ')
+                         .replace(/\\phi\b/g, 'φ')
+                         .replace(/\\pi\b/g, 'π')
+                         .replace(/\\infty\b/g, '∞')
+                         .replace(/\\le\b|\\leq\b/g, '≤')
+                         .replace(/\\ge\b|\\geq\b/g, '≥')
+                         .replace(/\\ne\b|\\neq\b/g, '≠')
+                         .replace(/\\approx\b/g, '≈')
+                         .replace(/\\times\b/g, '×')
+                         .replace(/\\cdot\b/g, '·')
+                         .replace(/\\pm\b/g, '±')
+                         .replace(/\\sqrt\{([^}]*)\}/g, '√($1)')
+                         .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2')
+                         .replace(/\^\{([0-9+\-=()n]+)\}/g, (_, g) => g.split('').map(c => superscriptMap[c] || c).join(''))
+                         .replace(/\^([0-9n])/g, (_, c) => superscriptMap[c] || c)
+                         .replace(/_\{([0-9+\-=()]+)\}/g, (_, g) => g.split('').map(c => subscriptMap[c] || c).join(''))
+                         .replace(/_([0-9])/g, (_, c) => subscriptMap[c] || c)
+                         .replace(/\\textit\{([^}]*)\}/g, '$1')
                          .replace(/\\textbf\{([^}]*)\}/g, '$1')
                          .replace(/\\emph\{([^}]*)\}/g, '$1')
                          .replace(/\\text\{([^}]*)\}/g, '$1')
@@ -3154,9 +3195,12 @@
                         const padM = optStr.match(/below\s*=\s*([0-9.]+)/);
                         dy = (padM ? parseFloat(padM[1]) + 10 : 14);
                     }
-                    const isItalic = /\\textit|\\emph/.test(rawLabel);
+                    const isMathVar = /^\$[a-zA-Z]\$$/.test(String(rawLabel || '').trim());
+                    const isItalic = isMathVar || /\\textit|\\emph/.test(rawLabel);
                     const isBold = isBoldDefault || /\\textbf|\\bfseries/.test(optStr + rawLabel);
-                    const fontSize = isBold ? 13 : 12;
+                    let fontSize = isBold ? 13 : 12;
+                    if (/\\scriptsize|\\tiny/.test(optStr + rawLabel)) fontSize = 10;
+                    else if (/\\footnotesize|\\small/.test(optStr + rawLabel)) fontSize = 11;
                     const estHalfW = (label.length * 6.5) / UNIT + 0.35;
                     trackPoint(pt.x + dx / UNIT, pt.y - dy / UNIT, estHalfW, 0.45);
                     const sx = (pt.x * UNIT + dx).toFixed(1);
