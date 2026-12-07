@@ -1402,8 +1402,8 @@
 
     <!-- MODAL 8: MÀN HÌNH TẠO & SOẠN CÂU HỎI BÀI KIỂM TRA (BƯỚC 2 CHO GIÁO VIÊN) -->
     <div id="exam-builder-modal" class="motion-dialog fixed inset-0 z-50 hidden bg-[#243D29]/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-white w-full max-w-5xl h-[93vh] rounded-2xl shadow-2xl border border-[#478653] overflow-hidden flex flex-col">
-            <div class="px-4 sm:px-6 py-3.5 bg-gradient-to-r from-[#243D29] to-[#478653] text-white flex flex-wrap justify-between items-center gap-3 shrink-0">
+        <div class="bg-white w-full max-w-5xl h-[93vh] max-h-[93vh] rounded-2xl shadow-2xl border border-[#478653] overflow-hidden flex flex-col">
+            <div class="px-4 sm:px-6 py-3.5 bg-gradient-to-r from-[#243D29] to-[#478653] text-white flex flex-wrap justify-between items-center gap-3 shrink-0 z-10">
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2 text-xs text-[#F4BD50] font-semibold">
                         <span id="builder-badge-grade">Khối</span>
@@ -1435,7 +1435,7 @@
                 </div>
             </div>
 
-            <div class="px-4 sm:px-6 py-2.5 bg-[#F4F8EF] border-b border-[#478653]/20 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div class="px-4 sm:px-6 py-2.5 bg-[#F4F8EF] border-b border-[#478653]/20 flex flex-wrap items-center justify-between gap-3 shrink-0 z-10">
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-[#243D29]">
                     <label class="inline-flex items-center gap-1.5">
                         <span>Chế độ:</span>
@@ -1478,7 +1478,7 @@
                 </button>
             </div>
 
-            <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 bg-[#F4F8EF]/40">
+            <div id="exam-builder-scroll-body" class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-[#F4F8EF]/40">
                 <div id="question-editor-panel" class="hidden bg-white border-2 border-[#478653] rounded-2xl p-4 sm:p-5 space-y-4 shadow-md">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#478653]/15 pb-3">
                         <h4 id="question-editor-heading" class="text-sm font-bold text-[#243D29]">Thêm câu hỏi mới</h4>
@@ -1642,74 +1642,21 @@
                     </div>
                 </div>
 
-                <div id="builder-questions-list" class="space-y-3"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL 9: LÀM BÀI KIỂM TRA TRỰC TUYẾN (DÀNH CHO HỌC SINH) -->
-    <div id="exam-take-modal" class="motion-dialog fixed inset-0 z-50 hidden bg-[#243D29]/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-white w-full max-w-4xl h-[93vh] rounded-2xl shadow-2xl border border-[#478653] overflow-hidden flex flex-col">
-            <div class="px-4 sm:px-6 py-3.5 bg-gradient-to-r from-[#243D29] to-[#478653] text-white flex justify-between items-center gap-3 shrink-0">
-                <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2 text-xs text-[#F4BD50] font-semibold">
-                        <span id="take-exam-grade">Khối</span>
-                        <span>•</span>
-                        <span id="take-exam-class">Lớp</span>
-                        <span>•</span>
-                        <span id="take-exam-mode-badge">Chính thức</span>
-                        <span>•</span>
-                        <span id="take-exam-total-q">0 câu</span>
-                        <span>•</span>
-                        <span id="take-exam-max-pts">Thang 10 điểm</span>
-                    </div>
-                    <h3 id="take-exam-title" class="text-sm sm:text-base font-bold truncate">Bài kiểm tra</h3>
-                </div>
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <div id="exam-countdown-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#243D29]/80 border border-[#F4BD50]/70 text-[#F4BD50] font-mono text-xs sm:text-sm font-bold tabular-nums">
-                        <i data-lucide="timer" class="w-4 h-4"></i>
-                        <span id="exam-countdown-text">--:--</span>
-                    </div>
-                    <button type="button" onclick="closeExamTakeModal()" class="p-1.5 rounded-lg bg-white/15 hover:bg-red-600 text-white transition cursor-pointer" title="Thoát bài kiểm tra">
-                        <i data-lucide="x" class="w-5 h-5"></i>
-                    </button>
-                </div>
+                <div id="builder-questions-list" class="space-y-3 pb-4"></div>
             </div>
 
-            <div id="exam-question-nav-bar" class="px-4 sm:px-6 py-2.5 bg-[#F4F8EF] border-b border-[#478653]/20 space-y-2 shrink-0">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    <div class="flex flex-wrap items-center gap-3 text-[#243D29]/80 font-medium">
-                        <span class="font-bold text-[#243D29]">Điều hướng câu hỏi:</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#A3CF78]/70 border border-[#478653]"></span> Đã làm</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#F4BD50]/60 border border-amber-600"></span> Chưa chắc chắn</span>
-                    </div>
-                    <span id="exam-draft-status-text" class="text-[#386b42] font-semibold">Tự động lưu nháp trên máy</span>
-                </div>
-                <div id="exam-question-nav-chips" class="flex flex-wrap items-center gap-1.5"></div>
-            </div>
-
-            <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 bg-[#F4F8EF]/55" id="exam-take-body">
-                <div class="bg-white rounded-2xl border border-[#478653]/30 p-4 sm:p-5 space-y-2 shadow-2xs">
-                    <label for="student-exam-name-input" class="block text-xs font-bold text-[#243D29] uppercase tracking-wider">Họ và tên học sinh <span class="text-red-600">*</span></label>
-                    <input type="text" id="student-exam-name-input" required oninput="saveStudentExamDraft()" placeholder="Nhập đầy đủ Họ và Tên của em..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#478653]/35 focus:border-[#478653] focus:ring-2 focus:ring-[#A3CF78]/40 outline-none text-sm font-medium">
-                    <p id="take-exam-note-box" class="text-xs text-[#243D29]/75 pt-1"></p>
-                </div>
-
-                <div id="exam-result-summary" class="hidden bg-white rounded-2xl border-2 border-[#478653] p-5 space-y-2 shadow-sm">
-                </div>
-
-                <div id="exam-take-questions-container" class="space-y-4"></div>
-            </div>
-
-            <div class="px-4 sm:px-6 py-3.5 bg-white border-t border-[#478653]/20 flex items-center justify-between gap-3 shrink-0">
-                <span id="exam-take-footer-hint" class="text-xs text-[#243D29]/70">Đáp án được tự động lưu nháp; kiểm tra kỹ tên và các câu trước khi nộp.</span>
+            <div class="px-4 sm:px-6 py-3 bg-white border-t border-[#478653]/20 flex flex-wrap items-center justify-between gap-2.5 shrink-0 z-10">
+                <button type="button" onclick="openNewQuestionEditor()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F8EF] hover:bg-[#A3CF78]/35 text-[#243D29] border border-[#478653]/30 text-xs font-bold transition cursor-pointer">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-[#478653]"></i>
+                    <span>+ Thêm câu hỏi mới</span>
+                </button>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="closeExamTakeModal()" class="px-4 py-2 rounded-xl bg-[#F4F8EF] hover:bg-slate-200 text-[#243D29] text-xs sm:text-sm font-semibold transition cursor-pointer">
+                    <button type="button" onclick="closeExamBuilderModal()" class="px-4 py-2 rounded-xl bg-[#F4F8EF] hover:bg-slate-200 text-[#243D29] text-xs font-semibold transition cursor-pointer">
                         Đóng
                     </button>
-                    <button type="button" id="btn-submit-student-exam" onclick="handleSubmitStudentExam()" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#478653] hover:bg-[#386b42] text-white text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
-                        <i data-lucide="send" class="w-4 h-4"></i>
-                        <span>Nộp bài kiểm tra</span>
+                    <button type="button" onclick="handleSaveFullExam()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#478653] hover:bg-[#386b42] text-white text-xs font-bold transition shadow-sm cursor-pointer">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Lưu & Xuất bản bài</span>
                     </button>
                 </div>
             </div>
@@ -2990,15 +2937,15 @@
 
         function triggerTikzJaxProcess() {
             try {
+                const pendingScripts = Array.from(document.querySelectorAll('script[type="text/tikz"]'))
+                    .filter(el => !el.dataset.tikzProcessed);
+                if (pendingScripts.length === 0) return;
+
                 if (typeof window.process_tikz === 'function') {
-                    document.querySelectorAll('script[type="text/tikz"]').forEach(el => {
-                        if (!el.dataset.tikzProcessed) {
-                            el.dataset.tikzProcessed = '1';
-                            window.process_tikz(el);
-                        }
+                    pendingScripts.forEach(el => {
+                        el.dataset.tikzProcessed = '1';
+                        window.process_tikz(el);
                     });
-                } else {
-                    window.dispatchEvent(new Event('load'));
                 }
             } catch (err) {
                 console.warn("TikZJax đang khởi tạo:", err);
@@ -3225,6 +3172,7 @@
         window.openNewQuestionEditor = function(editIdx = -1) {
             editingQuestionIndex = editIdx;
             const panel = document.getElementById('question-editor-panel');
+            const scrollBody = document.getElementById('exam-builder-scroll-body');
             panel.classList.remove('hidden');
 
             if (editIdx >= 0 && currentDraftExam && currentDraftExam.questions[editIdx]) {
@@ -3287,7 +3235,10 @@
 
             updateTfScoringPreview();
             renderQuestionEditorPreview(true);
-            panel.scrollIntoView({ behavior: preferredScrollBehavior() });
+            if (scrollBody) {
+                scrollBody.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
+            }
+            document.getElementById('q-prompt-input')?.focus({ preventScroll: true });
         };
 
         window.closeQuestionEditor = function() {
