@@ -451,6 +451,7 @@
         .q-nav-chip:hover { border-color: var(--primary-dark); background: var(--canvas); }
         .q-nav-chip.is-answered { background: rgb(163 207 120 / .38); border-color: var(--primary); }
         .q-nav-chip.is-flagged { background: rgb(244 189 80 / .42); border-color: #c27803; }
+        .q-nav-chip.is-current { box-shadow: 0 0 0 2px var(--primary-dark); border-color: var(--primary-dark); font-weight: 800; }
 
         .tikz-render-box svg,
         .visual-media-box svg,
@@ -1631,6 +1632,14 @@
                         </div>
                     </div>
 
+                    <div class="bg-[#F4F8EF]/70 border border-[#478653]/20 rounded-xl p-3.5 space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label for="q-explanation-input" class="text-xs font-bold text-[#243D29]">Lời giải chi tiết / Gợi ý giải thích (Tùy chọn • Hỗ trợ LaTeX <code>$...$</code>)</label>
+                            <span class="text-[11px] text-[#386b42] font-medium">Hiển thị khi luyện tập hoặc khi cho phép hiện đáp án</span>
+                        </div>
+                        <textarea id="q-explanation-input" rows="2" oninput="renderQuestionEditorPreview(false)" placeholder="VD: Áp dụng hằng đẳng thức $(a+b)^2 = a^2 + 2ab + b^2$, ta có..." class="w-full px-3.5 py-2 rounded-xl border border-[#478653]/30 bg-white focus:border-[#478653] focus:ring-2 focus:ring-[#A3CF78]/40 outline-none text-sm"></textarea>
+                    </div>
+
                     <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#478653]/15">
                         <button type="button" onclick="closeQuestionEditor()" class="px-4 py-2 rounded-xl bg-[#F4F8EF] hover:bg-slate-200 text-[#243D29] text-xs font-semibold transition cursor-pointer">
                             Đóng khung câu hỏi
@@ -1699,9 +1708,15 @@
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#A3CF78]/70 border border-[#478653]"></span> Đã làm</span>
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#F4BD50]/60 border border-amber-600"></span> Chưa chắc chắn</span>
                     </div>
-                    <span id="exam-draft-status-text" class="text-[#386b42] font-semibold">Tự động lưu nháp trên máy</span>
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" id="btn-toggle-exam-view-mode" onclick="toggleExamSingleQuestionMode()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-[#A3CF78]/30 border border-[#478653]/30 text-[#243D29] text-[11px] font-bold transition cursor-pointer" title="Chuyển đổi giữa xem từng câu và xem toàn bộ đề">
+                            <i data-lucide="smartphone" class="w-3.5 h-3.5 text-[#478653]"></i>
+                            <span id="exam-view-mode-label">Chế độ từng câu</span>
+                        </button>
+                        <span id="exam-draft-status-text" class="text-[#386b42] font-semibold hidden sm:inline">Tự động lưu nháp trên máy</span>
+                    </div>
                 </div>
-                <div id="exam-question-nav-chips" class="flex flex-wrap items-center gap-1.5"></div>
+                <div id="exam-question-nav-chips" class="flex flex-wrap items-center gap-1.5 max-h-20 overflow-y-auto pr-1"></div>
             </div>
 
             <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 min-h-0 bg-[#F4F8EF]/55" id="exam-take-body">
@@ -1715,6 +1730,18 @@
                 </div>
 
                 <div id="exam-take-questions-container" class="space-y-4"></div>
+
+                <div id="exam-single-step-controls" class="hidden bg-white rounded-2xl border border-[#478653]/30 p-3 flex items-center justify-between gap-2 shadow-2xs">
+                    <button type="button" id="btn-prev-exam-question" onclick="stepExamQuestion(-1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F8EF] hover:bg-[#A3CF78]/35 text-[#243D29] border border-[#478653]/25 text-xs font-bold transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        <span>Câu trước</span>
+                    </button>
+                    <span id="exam-single-step-indicator" class="text-xs font-bold text-[#243D29] tabular-nums">Câu 1 / 1</span>
+                    <button type="button" id="btn-next-exam-question" onclick="stepExamQuestion(1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#478653] hover:bg-[#386b42] text-white text-xs font-bold transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+                        <span>Câu tiếp theo</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
             </div>
 
             <div class="px-4 sm:px-6 py-3.5 bg-white border-t border-[#478653]/20 flex items-center justify-between gap-3 shrink-0">
@@ -1833,9 +1860,13 @@
         let selectedClass = "ALL";
         let pendingDeleteDocId = null;
         const SHARED_DOCUMENT_PARAM = 'tai-lieu';
-        let pendingSharedDocumentId = new URLSearchParams(window.location.search).get(SHARED_DOCUMENT_PARAM);
+        const SHARED_EXAM_PARAM = 'bai-kiem-tra';
+        const initialUrlParams = new URLSearchParams(window.location.search);
+        let pendingSharedDocumentId = initialUrlParams.get(SHARED_DOCUMENT_PARAM);
+        let pendingSharedExamId = initialUrlParams.get(SHARED_EXAM_PARAM);
         let schoolConfigIsCurrent = false;
         let documentsAreCurrent = false;
+        let examsAreCurrent = false;
         let sharedLinkUnavailable = false;
 
         // Trạng thái soạn bài kiểm tra & làm bài kiểm tra
@@ -1847,6 +1878,8 @@
         let studentExamSubmitted = false;
         let isSubmittingStudentExam = false;
         let tikzPreviewTimer = null;
+        let isSingleQuestionMode = false;
+        let currentSingleQuestionIdx = 0;
 
         // Đồng hồ đếm ngược, điều hướng & lưu nháp
         let examTimerInterval = null;
@@ -2029,16 +2062,22 @@
             });
 
             const examsRef = collection(db, 'artifacts', appId, 'public', 'data', 'exams');
-            onSnapshot(examsRef, (snapshot) => {
+            onSnapshot(examsRef, { includeMetadataChanges: true }, (snapshot) => {
                 const list = [];
                 snapshot.forEach((docSnap) => {
                     list.push({ id: docSnap.id, ...docSnap.data() });
                 });
                 list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 allExams = list;
+                examsAreCurrent = !snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites;
                 saveToLocalStorage();
                 applyFilters();
-            }, (err) => console.warn("Lỗi tải danh sách bài kiểm tra:", err));
+                openSharedDocumentWhenReady();
+            }, (err) => {
+                console.warn("Lỗi tải danh sách bài kiểm tra:", err);
+                examsAreCurrent = true;
+                openSharedDocumentWhenReady();
+            });
 
             const subsRef = collection(db, 'artifacts', appId, 'public', 'data', 'exam_submissions');
             onSnapshot(subsRef, (snapshot) => {
@@ -3718,6 +3757,7 @@
                 document.getElementById('q-image-url-input').value = q.imageUrl || '';
                 document.getElementById('q-table-graph-input').value = q.tableOrGraph || '';
                 document.getElementById('q-tikz-input').value = q.tikz || '';
+                document.getElementById('q-explanation-input').value = q.explanation || '';
                 document.getElementById('q-points-input').value = q.points ?? (q.type === 'tf' ? 1 : 0.25);
 
                 const tfModeRadio = document.querySelector(`input[name="tf-scoring-mode"][value="${q.tfScoringMode || 'equal'}"]`);
@@ -3749,6 +3789,7 @@
                 document.getElementById('q-image-url-input').value = '';
                 document.getElementById('q-table-graph-input').value = '';
                 document.getElementById('q-tikz-input').value = '';
+                document.getElementById('q-explanation-input').value = '';
                 document.getElementById('q-points-input').value = '0.25';
                 const equalRadio = document.querySelector('input[name="tf-scoring-mode"][value="equal"]');
                 if (equalRadio) equalRadio.checked = true;
@@ -3892,6 +3933,11 @@
                 }
             }
 
+            const explPreviewText = document.getElementById('q-explanation-input')?.value.trim() || '';
+            if (explPreviewText) {
+                html += `<div class="mt-2.5 p-2.5 rounded-lg bg-[#F4F8EF] border border-[#478653]/25 text-xs text-[#243D29] whitespace-pre-line"><strong class="text-[#386b42]">Lời giải / Gợi ý:</strong> ${escapeHtml(explPreviewText)}</div>`;
+            }
+
             previewEl.innerHTML = html;
             const tikzSlot = document.getElementById('q-preview-tikz-slot');
             if (tikzSlot && tikzText) {
@@ -3914,6 +3960,7 @@
             const imageUrl = document.getElementById('q-image-url-input').value.trim();
             const tableOrGraph = document.getElementById('q-table-graph-input').value.trim();
             const tikz = document.getElementById('q-tikz-input').value.trim();
+            const explanation = document.getElementById('q-explanation-input').value.trim();
             const points = parseFloat(document.getElementById('q-points-input').value);
 
             if (!prompt) {
@@ -3932,7 +3979,8 @@
                 prompt,
                 imageUrl,
                 tableOrGraph,
-                tikz
+                tikz,
+                explanation
             };
 
             if (currentEditorQType === 'mcq') {
@@ -4077,6 +4125,7 @@
                         <div class="text-sm font-medium text-[#243D29] whitespace-pre-line">${escapeHtml(q.prompt)}</div>
                         ${renderQuestionVisuals(q)}
                         ${answerDetailHtml}
+                        ${q.explanation ? `<div class="mt-2 p-2.5 rounded-xl bg-[#F4F8EF] border border-[#478653]/25 text-xs text-[#243D29] whitespace-pre-line"><strong class="text-[#386b42]">Lời giải / Gợi ý:</strong> ${escapeHtml(q.explanation)}</div>` : ''}
                     </div>
                 `;
             }).join('');
@@ -4416,7 +4465,69 @@
             lucide.createIcons();
         }
 
+        function applyExamViewModeDisplay() {
+            const total = activeAttemptPresentation.length;
+            if (currentSingleQuestionIdx < 0) currentSingleQuestionIdx = 0;
+            if (currentSingleQuestionIdx >= total) currentSingleQuestionIdx = Math.max(0, total - 1);
+
+            const modeLabel = document.getElementById('exam-view-mode-label');
+            if (modeLabel) {
+                modeLabel.textContent = isSingleQuestionMode ? 'Xem tất cả câu' : 'Chế độ từng câu';
+            }
+
+            const stepBar = document.getElementById('exam-single-step-controls');
+            const prevBtn = document.getElementById('btn-prev-exam-question');
+            const nextBtn = document.getElementById('btn-next-exam-question');
+            const indicator = document.getElementById('exam-single-step-indicator');
+
+            if (stepBar) {
+                stepBar.classList.toggle('hidden', !isSingleQuestionMode || total <= 1);
+            }
+            if (prevBtn) prevBtn.disabled = currentSingleQuestionIdx <= 0;
+            if (nextBtn) nextBtn.disabled = currentSingleQuestionIdx >= total - 1;
+            if (indicator) indicator.textContent = `Câu ${currentSingleQuestionIdx + 1} / ${total}`;
+
+            for (let i = 0; i < total; i++) {
+                const card = document.getElementById(`take-question-card-${i}`);
+                if (!card) continue;
+                if (isSingleQuestionMode) {
+                    card.classList.toggle('hidden', i !== currentSingleQuestionIdx);
+                } else {
+                    card.classList.remove('hidden');
+                }
+            }
+        }
+
+        window.toggleExamSingleQuestionMode = function() {
+            isSingleQuestionMode = !isSingleQuestionMode;
+            applyExamViewModeDisplay();
+            renderExamQuestionNav();
+            const scrollContainer = document.getElementById('exam-take-body');
+            if (scrollContainer && isSingleQuestionMode) {
+                scrollContainer.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
+            }
+        };
+
+        window.stepExamQuestion = function(delta) {
+            const total = activeAttemptPresentation.length;
+            if (total === 0) return;
+            const nextIdx = Math.min(total - 1, Math.max(0, currentSingleQuestionIdx + delta));
+            jumpToExamQuestion(nextIdx);
+        };
+
         window.jumpToExamQuestion = function(dispIdx) {
+            currentSingleQuestionIdx = dispIdx;
+            if (isSingleQuestionMode) {
+                applyExamViewModeDisplay();
+                renderExamQuestionNav();
+                const scrollContainer = document.getElementById('exam-take-body');
+                if (scrollContainer) {
+                    scrollContainer.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
+                }
+                return;
+            }
+
+            renderExamQuestionNav();
             const scrollContainer = document.getElementById('exam-take-body');
             const card = document.getElementById(`take-question-card-${dispIdx}`);
             if (scrollContainer && card) {
@@ -4441,10 +4552,12 @@
                 const q = activeStudentExam.questions?.[slot.origQIndex];
                 const answered = isQuestionAnsweredInState(q, answersByOrig[slot.origQIndex]);
                 const flagged = flaggedQuestionIndices.has(dispIdx);
+                const isCurrent = isSingleQuestionMode && dispIdx === currentSingleQuestionIdx;
                 const cls = [
                     'q-nav-chip',
                     answered ? 'is-answered' : '',
-                    flagged ? 'is-flagged' : ''
+                    flagged ? 'is-flagged' : '',
+                    isCurrent ? 'is-current' : ''
                 ].filter(Boolean).join(' ');
                 return `
                     <button type="button" onclick="jumpToExamQuestion(${dispIdx})" class="${cls}" title="Câu ${dispIdx + 1}${flagged ? ' (Chưa chắc chắn)' : answered ? ' (Đã làm)' : ''}">
@@ -4521,8 +4634,11 @@
                 draftStatusEl.textContent = savedDraft ? 'Đã khôi phục bản nháp lưu tự động' : 'Tự động lưu nháp trên máy';
             }
 
+            currentSingleQuestionIdx = 0;
+            isSingleQuestionMode = window.innerWidth <= 660 && (exam.questions || []).length > 1;
             renderStudentExamQuestions(false, null, false);
             applyDraftAnswersToDom(savedDraft?.answers);
+            applyExamViewModeDisplay();
             renderExamQuestionNav();
             startExamTimer(exam.durationMinutes);
 
@@ -4654,6 +4770,17 @@
                     ? `<span class="px-2.5 py-0.5 rounded-lg bg-[#F4F8EF] border border-[#478653]/30 text-[#386b42] text-xs font-bold">Đạt: ${detail.earned} / ${qMaxPts} điểm</span>`
                     : `<span class="text-xs font-semibold text-[#243D29]/65">${qMaxPts} điểm</span>`;
 
+                const canShowExplanation = studentExamSubmitted && (showCorrections || activeStudentExam.mode === 'practice') && q.explanation;
+                const explanationHtml = canShowExplanation
+                    ? `<div class="mt-3 p-3.5 rounded-xl bg-[#F4F8EF] border border-[#478653]/30 text-xs sm:text-sm text-[#243D29] space-y-1">
+                        <div class="font-bold text-[#386b42] flex items-center gap-1.5">
+                            <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                            <span>Lời giải / Giải thích chi tiết:</span>
+                        </div>
+                        <div class="whitespace-pre-line leading-relaxed">${escapeHtml(q.explanation)}</div>
+                    </div>`
+                    : '';
+
                 return `
                     <div id="take-question-card-${dispIdx}" class="bg-white rounded-2xl border border-[#478653]/25 p-4 sm:p-5 space-y-2 shadow-2xs scroll-mt-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -4671,6 +4798,7 @@
                         <div class="text-sm font-medium text-[#243D29] whitespace-pre-line leading-relaxed">${escapeHtml(q.prompt)}</div>
                         ${renderQuestionVisuals(q)}
                         ${inputHtml}
+                        ${explanationHtml}
                     </div>
                 `;
             }).join('');
@@ -4847,7 +4975,9 @@
                 `;
             }
 
+            isSingleQuestionMode = false;
             renderStudentExamQuestions(showAnswers, gradedByOrigMap, showScore);
+            applyExamViewModeDisplay();
             renderExamQuestionNav();
             document.getElementById('exam-take-body')?.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
             showToast(
@@ -5439,6 +5569,11 @@
                                     <i data-lucide="pen-line" aria-hidden="true"></i>
                                     <span>${isPractice ? 'Luyện tập ngay' : 'Bắt đầu làm bài'}</span>
                                 </button>
+                                ${isShareableExam(ex) ? `
+                                    <button type="button" data-exam-id="${escapeHtml(ex.id)}" onclick="copyExamLink(this.dataset.examId)" class="site-button icon-button" aria-label="Sao chép link bài kiểm tra" title="Sao chép link chia sẻ bài kiểm tra">
+                                        <i data-lucide="link-2" aria-hidden="true"></i>
+                                    </button>
+                                ` : ''}
                                 ${isTeacherLoggedIn && !isPractice ? `
                                     <button type="button" data-exam-id="${escapeHtml(ex.id)}" onclick="openExamSubmissionsModal(this.dataset.examId)" class="site-button" title="Xem học sinh đã làm bài & Xuất CSV">
                                         <i data-lucide="users" aria-hidden="true"></i>
@@ -5574,6 +5709,15 @@
                 (gradeClassesMap[grade]?.includes(className) === true && !classPasswordsMap[className]);
         }
 
+        function isShareableExam(examItem) {
+            if (!examItem) return false;
+            if (isTeacherLoggedIn) return true;
+            if (sharedLinkUnavailable || !schoolConfigIsCurrent || !examsAreCurrent) return false;
+            const { grade, className } = examItem;
+            return className === ALL_CLASSES_LABEL ||
+                (gradeClassesMap[grade]?.includes(className) === true && !classPasswordsMap[className]);
+        }
+
         window.copyDocumentLink = async function(id) {
             const docItem = allDocuments.find(d => d.id === id);
             if (!isShareableDocument(docItem)) {
@@ -5594,17 +5738,84 @@
             }
         };
 
-        function openSharedDocumentWhenReady() {
-            if (!pendingSharedDocumentId || !document.getElementById('role-selection-screen').classList.contains('hidden')) return;
-            if (!sharedLinkUnavailable && (!schoolConfigIsCurrent || !documentsAreCurrent)) return;
+        window.copyExamLink = async function(id) {
+            const examItem = allExams.find(ex => ex.id === id);
+            if (!examItem) {
+                showToast("Không tìm thấy bài kiểm tra này.", "error");
+                return;
+            }
 
-            const id = pendingSharedDocumentId;
-            pendingSharedDocumentId = null;
-            const docItem = allDocuments.find(d => d.id === id);
-            if (isShareableDocument(docItem)) {
-                openPreviewModal(id);
-            } else {
-                showToast("Tài liệu không còn công khai hoặc hiện không tải được.", "info");
+            const link = new URL(window.location.href);
+            link.search = '';
+            link.hash = '';
+            link.searchParams.set(SHARED_EXAM_PARAM, id);
+
+            const isProtected = examItem.className && examItem.className !== ALL_CLASSES_LABEL && Boolean(classPasswordsMap[examItem.className]);
+            try {
+                await navigator.clipboard.writeText(link.href);
+                showToast(
+                    isProtected
+                        ? `Đã sao chép link bài kiểm tra (học sinh cần nhập mật khẩu ${examItem.className} để mở)!`
+                        : "Đã sao chép liên kết bài kiểm tra!",
+                    "success"
+                );
+            } catch {
+                window.prompt("Sao chép liên kết bài kiểm tra:", link.href);
+            }
+        };
+
+        function openSharedDocumentWhenReady() {
+            if (pendingSharedDocumentId) {
+                if (!document.getElementById('role-selection-screen').classList.contains('hidden')) return;
+                if (!sharedLinkUnavailable && (!schoolConfigIsCurrent || !documentsAreCurrent)) return;
+
+                const id = pendingSharedDocumentId;
+                pendingSharedDocumentId = null;
+                const docItem = allDocuments.find(d => d.id === id);
+                if (isShareableDocument(docItem)) {
+                    openPreviewModal(id);
+                } else {
+                    showToast("Tài liệu không còn công khai hoặc hiện không tải được.", "info");
+                }
+            }
+
+            if (pendingSharedExamId) {
+                if (!sharedLinkUnavailable && (!schoolConfigIsCurrent || !examsAreCurrent)) return;
+
+                const examId = pendingSharedExamId;
+                pendingSharedExamId = null;
+                const examItem = allExams.find(ex => ex.id === examId);
+                if (!examItem) {
+                    showToast("Bài kiểm tra không tồn tại hoặc đã bị gỡ.", "info");
+                    return;
+                }
+
+                // Tự động đóng màn hình chọn đối tượng để học sinh mở thẳng bài kiểm tra từ link chia sẻ
+                const roleScreen = document.getElementById('role-selection-screen');
+                if (roleScreen && !roleScreen.classList.contains('hidden')) {
+                    roleScreen.classList.add('hidden');
+                }
+
+                if (examItem.grade && gradeClassesMap[examItem.grade]) {
+                    selectedGrade = examItem.grade;
+                }
+                if (examItem.className && examItem.className !== ALL_CLASSES_LABEL) {
+                    selectedClass = examItem.className;
+                }
+                selectedCategory = 'Bài kiểm tra';
+                updateFolderCardsHighlight();
+                refreshFilterOptions();
+                applyFilters();
+
+                const isClassLocked = examItem.className && examItem.className !== ALL_CLASSES_LABEL &&
+                    Boolean(classPasswordsMap[examItem.className]) && !unlockedClassesSet.has(examItem.className) && !isTeacherLoggedIn;
+
+                if (isClassLocked) {
+                    showToast(`Vui lòng nhập mật khẩu ${examItem.className} để mở bài kiểm tra.`, "info");
+                    document.getElementById('document-results')?.scrollIntoView({ behavior: preferredScrollBehavior() });
+                } else {
+                    openStudentExamModal(examId);
+                }
             }
         }
 
